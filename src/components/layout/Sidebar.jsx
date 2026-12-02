@@ -122,7 +122,7 @@ const NAV_SECTIONS = [
         label: 'IMEI / Serial Tracker',
         icon: Search,
         badge: 'PRO',
-        badgeColor: '#6366f1',
+        badgeColor: 'var(--brand-primary)',
       },
       {
         path: '/inventory/adjustments',
@@ -193,14 +193,14 @@ const Sidebar = ({ collapsed }) => {
 
   return (
     <aside
-      className={`fixed left-0 top-0 bottom-0 z-30 transition-all duration-300 ease-in-out flex flex-col bg-slate-900 border-r border-slate-800 text-slate-300 ${
+      className={`fixed left-0 top-0 bottom-0 z-30 transition-all duration-300 ease-in-out flex flex-col bg-white border-r border-slate-200/80 text-slate-600 shadow-[4px_0_24px_-12px_rgba(15,23,42,0.06)] ${
         collapsed ? 'w-20' : 'w-64'
       }`}
     >
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/40">
+      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100 bg-white">
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 shrink-0">
+          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white shadow-md shrink-0">
             <Smartphone size={22} className="stroke-[2.5]" />
           </div>
           {!collapsed && (
@@ -209,9 +209,9 @@ const Sidebar = ({ collapsed }) => {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <h2 className="text-base font-extrabold text-white tracking-tight flex items-center gap-1.5">
+              <h2 className="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5">
                 NexMobile
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">
                   ERP
                 </span>
               </h2>
@@ -226,10 +226,10 @@ const Sidebar = ({ collapsed }) => {
         <NavLink
           to="/sale/pos"
           className={({ isActive }) =>
-            `flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white shadow-lg transition-all duration-200 ${
+            `flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white shadow-md transition-all duration-200 ${
               isActive
-                ? 'bg-gradient-to-r from-pink-600 to-rose-600 shadow-pink-500/30 ring-2 ring-pink-400/50'
-                : 'bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:opacity-95 shadow-indigo-500/20 hover:shadow-indigo-500/40'
+                ? 'gradient-primary ring-2 ring-brand-200 shadow-lg'
+                : 'gradient-primary hover:opacity-95 hover:shadow-lg'
             }`
           }
         >
@@ -256,14 +256,16 @@ const Sidebar = ({ collapsed }) => {
                   to={item.path}
                   className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 group relative ${
                     isActive
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                      ? 'gradient-primary text-white shadow-md'
+                      : 'text-slate-600 hover:text-brand-700 hover:bg-brand-50/70'
                   }`}
                 >
                   <Icon
                     size={18}
                     className={`shrink-0 transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-300 group-hover:text-indigo-400'
+                      isActive
+                        ? 'text-white'
+                        : 'text-slate-400 group-hover:text-brand-600'
                     }`}
                   />
                   {!collapsed && (
@@ -293,14 +295,14 @@ const Sidebar = ({ collapsed }) => {
       </div>
 
       {/* Footer User Info */}
-      <div className="p-3 border-t border-slate-800/80 bg-slate-950/30">
-        <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-800/40">
-          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center font-bold text-xs uppercase shrink-0">
+      <div className="p-3 border-t border-slate-100 bg-brand-50/40">
+        <div className="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/70 shadow-xs">
+          <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 flex items-center justify-center font-bold text-xs uppercase shrink-0">
             {user?.username ? user.username.charAt(0) : 'A'}
           </div>
           {!collapsed && (
             <div className="overflow-hidden">
-              <p className="text-xs font-bold text-white truncate leading-tight">
+              <p className="text-xs font-bold text-slate-800 truncate leading-tight">
                 {user?.username || 'Administrator'}
               </p>
               <p className="text-[10px] text-slate-400 font-medium truncate">

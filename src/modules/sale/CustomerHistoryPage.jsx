@@ -34,7 +34,7 @@ const CustomerHistoryPage = () => {
       title: 'Invoice #',
       dataIndex: 'invoice_no',
       key: 'invoice_no',
-      render: (no) => <span className="font-bold text-indigo-600">{no}</span>,
+      render: (no) => <span className="font-bold text-brand-700">{no}</span>,
     },
     {
       title: 'Date',
@@ -46,7 +46,7 @@ const CustomerHistoryPage = () => {
       dataIndex: 'items',
       key: 'items',
       render: (items) => (
-        <span className="text-xs text-slate-700 dark:text-slate-300">
+        <span className="text-xs text-slate-700">
           {items?.map((i) => i.product_name).join(', ') || '1 Item'}
         </span>
       ),
@@ -62,7 +62,7 @@ const CustomerHistoryPage = () => {
       dataIndex: 'net_amount',
       key: 'net_amount',
       render: (amt) => (
-        <span className="font-extrabold text-slate-900 dark:text-white">
+        <span className="font-extrabold text-slate-900">
           {Number(amt).toLocaleString('en-IN')}
         </span>
       ),
@@ -78,7 +78,7 @@ const CustomerHistoryPage = () => {
       />
 
       {/* Customer Selector Card */}
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         <div className="max-w-md">
           <label className="text-xs font-bold text-slate-500 mb-1.5 block">Select Customer Profile:</label>
           <Select
@@ -94,34 +94,34 @@ const CustomerHistoryPage = () => {
         </div>
 
         {selectedCustomer && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg">
+              <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 border border-brand-200 flex items-center justify-center font-bold text-lg">
                 {selectedCustomer.name.charAt(0)}
               </div>
               <div>
-                <h4 className="font-bold text-sm text-slate-900 dark:text-white">
+                <h4 className="font-bold text-sm text-slate-900">
                   {selectedCustomer.name}
                 </h4>
                 <p className="text-xs text-slate-400">{selectedCustomer.phone}</p>
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-[11px] text-slate-400 font-semibold block">Total Invoices</span>
-              <span className="text-lg font-extrabold text-slate-900 dark:text-white">
+              <span className="text-lg font-extrabold text-slate-900">
                 {customerInvoices.length} Bills
               </span>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <div className="p-3 rounded-2xl bg-brand-50/50 border border-brand-200/70">
               <span className="text-[11px] text-slate-400 font-semibold block">Total Lifetime Spend</span>
-              <span className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
+              <span className="text-lg font-extrabold text-brand-700">
                 {totalSpend.toLocaleString('en-IN')}
               </span>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-[11px] text-slate-400 font-semibold block">Loyalty Points</span>
               <span className="text-lg font-extrabold text-emerald-600">
                 {selectedCustomer.loyalty_points || 0} Pts
@@ -132,8 +132,8 @@ const CustomerHistoryPage = () => {
       </div>
 
       {/* History Invoices Table */}
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
-        <h3 className="font-extrabold text-base text-slate-900 dark:text-white mb-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
+        <h3 className="font-extrabold text-base text-slate-900 mb-4">
           Itemized Purchases
         </h3>
         <Table

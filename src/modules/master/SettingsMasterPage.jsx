@@ -42,7 +42,7 @@ const SettingsMasterPage = () => {
       title: 'Rate (%)',
       dataIndex: 'rate',
       key: 'rate',
-      render: (r) => <span className="font-bold text-indigo-600">{r}%</span>,
+      render: (r) => <span className="font-bold text-brand-700">{r}%</span>,
     },
   ];
 
@@ -56,8 +56,8 @@ const SettingsMasterPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Form: Store Profile & Receipt Settings */}
-        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
-          <h3 className="font-extrabold text-base text-slate-800 dark:text-white mb-4">
+        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80">
+          <h3 className="font-extrabold text-base text-slate-800 mb-4">
             Store Profile & Invoice Header
           </h3>
 
@@ -114,10 +114,10 @@ const SettingsMasterPage = () => {
         {/* Right: Local Storage & Tax Slabs */}
         <div className="space-y-6">
           {/* Local Storage Card */}
-          <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-3">
+          <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-3">
             <div className="flex items-center gap-2">
-              <Database size={18} className="text-indigo-600 dark:text-indigo-400" />
-              <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+              <Database size={18} className="text-brand-600" />
+              <h3 className="font-extrabold text-sm text-slate-900">
                 Standalone Local Storage
               </h3>
             </div>
@@ -126,10 +126,10 @@ const SettingsMasterPage = () => {
               All products, invoices, IMEI logs, and accounting registers are saved locally in your browser without a backend API.
             </p>
 
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs flex items-center justify-between">
+            <div className="p-3 rounded-2xl bg-slate-50 text-xs flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                <span className="font-semibold text-slate-700">
                   Local Persistence Active
                 </span>
               </div>
@@ -147,8 +147,8 @@ const SettingsMasterPage = () => {
           </div>
 
           {/* Tax Rates Master Table */}
-          <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
-            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white mb-3">
+          <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
+            <h3 className="font-extrabold text-sm text-slate-900 mb-3">
               GST Tax Slabs
             </h3>
             <Table

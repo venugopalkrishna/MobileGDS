@@ -46,7 +46,7 @@ const SalesOrdersPage = () => {
       title: 'Order #',
       dataIndex: 'order_no',
       key: 'order_no',
-      render: (no) => <span className="font-bold text-indigo-600">{no}</span>,
+      render: (no) => <span className="font-bold text-brand-700">{no}</span>,
     },
     {
       title: 'Date',
@@ -57,14 +57,14 @@ const SalesOrdersPage = () => {
       title: 'Customer',
       dataIndex: 'customer_name',
       key: 'customer_name',
-      render: (name) => <span className="font-semibold text-slate-800 dark:text-slate-200">{name}</span>,
+      render: (name) => <span className="font-semibold text-slate-800">{name}</span>,
     },
     {
       title: 'Pre-ordered Device / Notes',
       dataIndex: 'items',
       key: 'items',
       render: (items) => (
-        <span className="text-xs text-slate-600 dark:text-slate-400">
+        <span className="text-xs text-slate-600">
           {items?.map((i) => `${i.product_name} (x${i.quantity})`).join(', ')}
         </span>
       ),
@@ -74,7 +74,7 @@ const SalesOrdersPage = () => {
       dataIndex: 'total_amount',
       key: 'total_amount',
       render: (amt) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="font-bold text-slate-900">
           {Number(amt).toLocaleString('en-IN')}
         </span>
       ),
@@ -125,7 +125,7 @@ const SalesOrdersPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={orders} columns={columns} rowKey="order_id" pagination={{ pageSize: 8 }} />
       </div>
 

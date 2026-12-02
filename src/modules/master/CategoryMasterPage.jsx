@@ -31,13 +31,13 @@ const CategoryMasterPage = () => {
       title: 'Code',
       dataIndex: 'code',
       key: 'code',
-      render: (code) => <span className="font-mono text-xs font-bold text-indigo-600">{code}</span>,
+      render: (code) => <span className="font-mono text-xs font-bold text-brand-700">{code}</span>,
     },
     {
       title: 'Category Name',
       dataIndex: 'category_name',
       key: 'category_name',
-      render: (name) => <span className="font-bold text-slate-800 dark:text-white">{name}</span>,
+      render: (name) => <span className="font-bold text-slate-800">{name}</span>,
     },
     {
       title: 'Description',
@@ -71,7 +71,7 @@ const CategoryMasterPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={categories} columns={columns} rowKey="category_id" pagination={false} />
       </div>
 

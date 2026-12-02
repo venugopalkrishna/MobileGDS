@@ -80,7 +80,7 @@ const ProductMasterPage = () => {
       key: 'product_name',
       render: (name, r) => (
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center">
             {r.image ? (
               <img src={r.image} alt={name} className="w-full h-full object-cover" />
             ) : (
@@ -88,7 +88,7 @@ const ProductMasterPage = () => {
             )}
           </div>
           <div>
-            <p className="font-bold text-xs text-slate-800 dark:text-white">{name}</p>
+            <p className="font-bold text-xs text-slate-800">{name}</p>
             <p className="text-[10px] text-slate-400 font-mono">{r.model_number || 'Standard'}</p>
           </div>
         </div>
@@ -102,7 +102,7 @@ const ProductMasterPage = () => {
         const cat = categories.find((c) => c.category_id === r.category_id)?.category_name || 'Item';
         return (
           <div className="text-xs">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">{brand}</span>
+            <span className="font-semibold text-slate-700">{brand}</span>
             <p className="text-[10px] text-slate-400">{cat}</p>
           </div>
         );
@@ -114,7 +114,7 @@ const ProductMasterPage = () => {
       key: 'is_serial_tracked',
       render: (tracked) =>
         tracked ? (
-          <Tag color="purple" className="text-[10px] font-bold">
+          <Tag color="lime" className="text-[10px] font-bold">
             IMEI TRACKED
           </Tag>
         ) : (
@@ -137,7 +137,7 @@ const ProductMasterPage = () => {
       key: 'sale_rate',
       render: (amt, r) => (
         <div>
-          <span className="font-extrabold text-xs text-slate-900 dark:text-white">
+          <span className="font-extrabold text-xs text-slate-900">
             {Number(amt).toLocaleString('en-IN')}
           </span>
           {r.mrp > amt && (
@@ -158,8 +158,8 @@ const ProductMasterPage = () => {
           <span
             className={`font-black text-xs px-2 py-0.5 rounded-full ${
               isLow
-                ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
-                : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
+                ? 'bg-rose-100 text-rose-700'
+                : 'bg-emerald-100 text-emerald-700'
             }`}
           >
             {stock} Units
@@ -213,7 +213,7 @@ const ProductMasterPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
             prefix={<Search size={16} className="text-slate-400 mr-1" />}
@@ -309,9 +309,9 @@ const ProductMasterPage = () => {
             </Form.Item>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between mb-4">
+          <div className="p-3 rounded-xl bg-slate-50 flex items-center justify-between mb-4">
             <div>
-              <span className="font-bold text-xs text-slate-800 dark:text-white block">
+              <span className="font-bold text-xs text-slate-800 block">
                 Track by Unique IMEI / Serial Number
               </span>
               <span className="text-[11px] text-slate-400">

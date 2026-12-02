@@ -39,11 +39,11 @@ const BankRegisterPage = () => {
       key: 'bank_name',
       render: (name, r) => (
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 flex items-center justify-center shrink-0">
             <Landmark size={20} />
           </div>
           <div>
-            <span className="font-bold text-xs text-slate-800 dark:text-white">{name}</span>
+            <span className="font-bold text-xs text-slate-800">{name}</span>
             <p className="text-[10px] text-slate-400">{r.account_type}</p>
           </div>
         </div>
@@ -59,7 +59,7 @@ const BankRegisterPage = () => {
       title: 'IFSC Code',
       dataIndex: 'ifsc',
       key: 'ifsc',
-      render: (ifsc) => <span className="font-mono text-xs text-indigo-500">{ifsc}</span>,
+      render: (ifsc) => <span className="font-mono text-xs text-brand-600">{ifsc}</span>,
     },
     {
       title: 'Branch',
@@ -72,7 +72,7 @@ const BankRegisterPage = () => {
       dataIndex: 'balance',
       key: 'balance',
       render: (bal) => (
-        <span className="font-extrabold text-sm text-slate-900 dark:text-white">
+        <span className="font-extrabold text-sm text-slate-900">
           {Number(bal).toLocaleString('en-IN')}
         </span>
       ),
@@ -82,7 +82,7 @@ const BankRegisterPage = () => {
       dataIndex: 'is_primary',
       key: 'is_primary',
       render: (pri) => (
-        <Tag color={pri ? 'purple' : 'default'} className="text-[10px] font-bold">
+        <Tag color={pri ? 'lime' : 'default'} className="text-[10px] font-bold">
           {pri ? 'PRIMARY MERCHANT' : 'SECONDARY'}
         </Tag>
       ),
@@ -131,7 +131,7 @@ const BankRegisterPage = () => {
         />
       </div>
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={bankAccounts} columns={columns} rowKey="account_id" pagination={false} />
       </div>
 

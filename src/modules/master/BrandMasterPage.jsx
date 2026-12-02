@@ -33,14 +33,14 @@ const BrandMasterPage = () => {
       key: 'brand_name',
       render: (name, r) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 p-1 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-slate-100 p-1 flex items-center justify-center shrink-0">
             {r.logo ? (
               <img src={r.logo} alt={name} className="max-h-full max-w-full object-contain" />
             ) : (
               <TagIcon size={16} className="text-slate-400" />
             )}
           </div>
-          <span className="font-bold text-sm text-slate-800 dark:text-white">{name}</span>
+          <span className="font-bold text-sm text-slate-800">{name}</span>
         </div>
       ),
     },
@@ -75,7 +75,7 @@ const BrandMasterPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={brands} columns={columns} rowKey="brand_id" pagination={false} />
       </div>
 

@@ -57,8 +57,8 @@ const VouchersPage = () => {
         <span
           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
             t === 'RECEIPT'
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-rose-50 text-rose-700'
           }`}
         >
           {t} VOUCHER
@@ -71,7 +71,7 @@ const VouchersPage = () => {
       key: 'party_name',
       render: (name, r) => (
         <div>
-          <span className="font-bold text-xs text-slate-800 dark:text-white">{name}</span>
+          <span className="font-bold text-xs text-slate-800">{name}</span>
           <p className="text-[10px] text-slate-400 capitalize">{r.party_type}</p>
         </div>
       ),
@@ -121,7 +121,7 @@ const VouchersPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={vouchers} columns={columns} rowKey="voucher_id" pagination={{ pageSize: 8 }} />
       </div>
 

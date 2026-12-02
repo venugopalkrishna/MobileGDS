@@ -34,7 +34,7 @@ const LowStockAlertPage = () => {
       key: 'product_name',
       render: (name, r) => (
         <div>
-          <span className="font-bold text-xs text-slate-800 dark:text-white">{name}</span>
+          <span className="font-bold text-xs text-slate-800">{name}</span>
           <p className="text-[10px] text-slate-400 font-mono">{r.model_number}</p>
         </div>
       ),
@@ -44,7 +44,7 @@ const LowStockAlertPage = () => {
       dataIndex: 'current_stock',
       key: 'current_stock',
       render: (st) => (
-        <span className="font-black text-rose-500 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 rounded-full text-xs">
+        <span className="font-black text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full text-xs">
           {st} Units Remaining
         </span>
       ),
@@ -53,7 +53,9 @@ const LowStockAlertPage = () => {
       title: 'Reorder Threshold',
       dataIndex: 'min_stock_alert',
       key: 'min_stock_alert',
-      render: (min) => <span className="font-semibold text-slate-600">{min || 3} Units</span>,
+      render: (min) => (
+        <span className="font-semibold text-slate-600">{min || 3} Units</span>
+      ),
     },
     {
       title: 'Unit Cost',
@@ -87,7 +89,7 @@ const LowStockAlertPage = () => {
         breadcrumbs={[{ title: 'Inventory', path: '/inventory/stock' }, { title: 'Low Stock' }]}
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         {lowStockProducts.length === 0 ? (
           <div className="text-center py-12 text-slate-400">
             <p className="font-bold text-emerald-500 text-sm">All products are healthy in stock!</p>

@@ -228,7 +228,7 @@ const PosBillingPage = () => {
   return (
     <div className="flex flex-col xl:flex-row gap-6 h-[calc(100vh-140px)] min-h-[750px]">
       {/* Left: Products Browser (65%) */}
-      <div className="xl:w-8/12 flex flex-col bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="xl:w-8/12 flex flex-col bg-white rounded-3xl p-5 border border-slate-200 shadow-sm overflow-hidden">
         {/* Search & Barcode Scan Bar */}
         <div className="flex flex-col sm:flex-row gap-3 mb-4">
           <div className="relative flex-1">
@@ -238,7 +238,7 @@ const PosBillingPage = () => {
               placeholder="Search phone model, accessory, or scan IMEI barcode..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="rounded-xl shadow-xs bg-slate-50 dark:bg-slate-800 dark:text-white dark:border-slate-700"
+              className="rounded-xl shadow-xs bg-slate-50"
               allowClear
             />
           </div>
@@ -249,8 +249,8 @@ const PosBillingPage = () => {
               onClick={() => setSelectedCategory('ALL')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 selectedCategory === 'ALL'
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                  ? 'gradient-primary text-white shadow-md'
+                  : 'bg-slate-50 text-slate-700 hover:bg-brand-50 hover:text-brand-700 border border-slate-200'
               }`}
             >
               All Items
@@ -261,8 +261,8 @@ const PosBillingPage = () => {
                 onClick={() => setSelectedCategory(cat.category_id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   selectedCategory === cat.category_id
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                    ? 'gradient-primary text-white shadow-md'
+                    : 'bg-slate-50 text-slate-700 hover:bg-brand-50 hover:text-brand-700 border border-slate-200'
                 }`}
               >
                 {cat.category_name}
@@ -283,8 +283,8 @@ const PosBillingPage = () => {
                 onClick={() => !isOutOfStock && addToCart(p)}
                 className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between cursor-pointer select-none relative group ${
                   isOutOfStock
-                    ? 'opacity-50 bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 cursor-not-allowed'
-                    : 'bg-white dark:bg-slate-800/90 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 hover:shadow-lg hover:shadow-indigo-500/10'
+                    ? 'opacity-50 bg-slate-100 border-slate-200 cursor-not-allowed'
+                    : 'bg-white border-slate-200 hover:border-brand-500 hover:shadow-lg'
                 }`}
               >
                 {/* Stock Tag */}
@@ -292,24 +292,24 @@ const PosBillingPage = () => {
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       isOutOfStock
-                        ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
+                        ? 'bg-rose-100 text-rose-700'
                         : p.current_stock <= 3
-                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400'
-                        : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'bg-brand-50 text-brand-700 border border-brand-200'
                     }`}
                   >
                     {isOutOfStock ? 'Out of Stock' : `${p.current_stock} in stock`}
                   </span>
 
                   {p.is_serial_tracked && (
-                    <span className="text-[10px] font-semibold text-indigo-500 dark:text-indigo-400 flex items-center gap-0.5">
-                      <ShieldCheck size={12} /> IMEI
+                    <span className="text-[10px] font-semibold text-brand-700 flex items-center gap-0.5">
+                      <ShieldCheck size={12} className="text-brand-600" /> IMEI
                     </span>
                   )}
                 </div>
 
                 {/* Image Placeholder / Icon */}
-                <div className="h-24 w-full rounded-xl bg-slate-100 dark:bg-slate-900/60 overflow-hidden mb-2.5 flex items-center justify-center">
+                <div className="h-24 w-full rounded-xl bg-slate-50 overflow-hidden mb-2.5 flex items-center justify-center">
                   {p.image ? (
                     <img
                       src={p.image}
@@ -322,24 +322,24 @@ const PosBillingPage = () => {
                 </div>
 
                 <div>
-                  <h4 className="font-bold text-xs text-slate-900 dark:text-white line-clamp-1">
+                  <h4 className="font-bold text-xs text-slate-900 line-clamp-1">
                     {p.product_name}
                   </h4>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{p.model_number}</p>
+                  <p className="text-[10px] text-slate-500">{p.model_number}</p>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                <div className="mt-3 flex items-center justify-between pt-2 border-t border-slate-100">
                   <div>
-                    <span className="text-xs font-black text-slate-900 dark:text-white">
+                    <span className="text-xs font-black text-slate-900">
                       {p.sale_rate.toLocaleString('en-IN')}
                     </span>
                     {p.mrp > p.sale_rate && (
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 line-through ml-1.5">
+                      <span className="text-[10px] text-slate-400 line-through ml-1.5">
                         {p.mrp.toLocaleString('en-IN')}
                       </span>
                     )}
                   </div>
-                  <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <div className="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition-colors">
                     <Plus size={14} />
                   </div>
                 </div>
@@ -350,19 +350,19 @@ const PosBillingPage = () => {
       </div>
 
       {/* Right: Cart & Checkout Drawer (35%) */}
-      <div className="xl:w-4/12 flex flex-col bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm justify-between">
+      <div className="xl:w-4/12 flex flex-col bg-white rounded-3xl p-5 border border-slate-200 shadow-sm justify-between">
         {/* Customer Select Header */}
         <div>
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 mb-3">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
             <div className="flex items-center gap-2">
-              <ShoppingCart size={18} className="text-indigo-600 dark:text-indigo-400" />
-              <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+              <ShoppingCart size={18} className="text-brand-600" />
+              <h3 className="font-extrabold text-sm text-slate-900">
                 Active Checkout ({cart.length} items)
               </h3>
             </div>
             <button
               onClick={() => setCart([])}
-              className="text-xs text-rose-600 dark:text-rose-400 font-bold hover:underline"
+              className="text-xs text-rose-600 font-bold hover:underline"
             >
               Clear Cart
             </button>
@@ -393,8 +393,8 @@ const PosBillingPage = () => {
         <div className="flex-1 overflow-y-auto pr-1 my-2 space-y-2.5 max-h-[360px]">
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
-              <ShoppingCart size={40} className="stroke-1 mb-2 text-slate-300 dark:text-slate-600" />
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">Cart is empty</p>
+              <ShoppingCart size={40} className="stroke-1 mb-2 text-slate-300" />
+              <p className="text-xs font-bold text-slate-700">Cart is empty</p>
               <p className="text-[11px] text-slate-400 mt-0.5">Click products on left to add to bill</p>
             </div>
           ) : (
@@ -406,32 +406,32 @@ const PosBillingPage = () => {
               return (
                 <div
                   key={item.product_id}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-2"
+                  className="p-3 rounded-2xl bg-brand-50/40 border border-brand-200/70 space-y-2"
                 >
                   <div className="flex items-start justify-between">
                     <div>
-                      <h5 className="font-bold text-xs text-slate-900 dark:text-white">
+                      <h5 className="font-bold text-xs text-slate-900">
                         {item.product_name}
                       </h5>
-                      <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-extrabold text-brand-700">
                         {item.sale_rate.toLocaleString('en-IN')}
                       </span>
                     </div>
 
                     {/* Quantity Controls */}
-                    <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg p-0.5">
+                    <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg p-0.5">
                       <button
                         onClick={() => updateQuantity(item.product_id, -1)}
-                        className="w-5 h-5 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 font-bold"
+                        className="w-5 h-5 flex items-center justify-center text-slate-600 hover:text-rose-500 font-bold"
                       >
                         <Minus size={12} />
                       </button>
-                      <span className="text-xs font-bold w-4 text-center text-slate-900 dark:text-white">
+                      <span className="text-xs font-bold w-4 text-center text-slate-900">
                         {item.quantity}
                       </span>
                       <button
                         onClick={() => updateQuantity(item.product_id, 1)}
-                        className="w-5 h-5 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-indigo-500 font-bold"
+                        className="w-5 h-5 flex items-center justify-center text-slate-600 hover:text-brand-600 font-bold"
                       >
                         <Plus size={12} />
                       </button>
@@ -441,7 +441,7 @@ const PosBillingPage = () => {
                   {/* IMEI Selector if device is serial tracked */}
                   {item.is_serial_tracked && (
                     <div className="flex items-center gap-1.5 pt-1">
-                      <ShieldCheck size={13} className="text-indigo-500 dark:text-indigo-400 shrink-0" />
+                      <ShieldCheck size={13} className="text-brand-600 shrink-0" />
                       <Select
                         size="small"
                         placeholder="Assign IMEI..."
@@ -462,10 +462,10 @@ const PosBillingPage = () => {
         </div>
 
         {/* Calculation & Payment Mode */}
-        <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="pt-3 border-t border-slate-200 space-y-3">
           {/* Payment Mode Selector */}
           <div>
-            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1.5">
+            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1.5">
               Payment Method:
             </span>
             <div className="grid grid-cols-4 gap-1.5">
@@ -476,8 +476,8 @@ const PosBillingPage = () => {
                   onClick={() => setPaymentMode(mode)}
                   className={`py-1.5 rounded-xl font-bold text-xs transition-all ${
                     paymentMode === mode
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                      ? 'gradient-primary text-white shadow-md'
+                      : 'bg-slate-50 text-slate-700 hover:bg-brand-50 hover:text-brand-700 border border-slate-200'
                   }`}
                 >
                   {mode}
@@ -488,15 +488,15 @@ const PosBillingPage = () => {
 
           {/* Subtotal, Tax, Total */}
           <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between text-slate-700 dark:text-slate-300 font-medium">
+            <div className="flex justify-between text-slate-700 font-medium">
               <span>Subtotal</span>
-              <span className="font-bold text-slate-900 dark:text-white">{subTotal.toLocaleString('en-IN')}</span>
+              <span className="font-bold text-slate-900">{subTotal.toLocaleString('en-IN')}</span>
             </div>
-            <div className="flex justify-between text-slate-700 dark:text-slate-300 font-medium">
+            <div className="flex justify-between text-slate-700 font-medium">
               <span>GST (Included, 18%)</span>
-              <span className="font-bold text-slate-900 dark:text-white">{Math.round(taxAmount).toLocaleString('en-IN')}</span>
+              <span className="font-bold text-slate-900">{Math.round(taxAmount).toLocaleString('en-IN')}</span>
             </div>
-            <div className="flex justify-between items-center text-slate-700 dark:text-slate-300 font-medium">
+            <div className="flex justify-between items-center text-slate-700 font-medium">
               <span>Discount</span>
               <Input
                 size="small"
@@ -506,9 +506,9 @@ const PosBillingPage = () => {
                 className="w-24 text-right font-bold"
               />
             </div>
-            <div className="flex justify-between items-center text-base font-black text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
-              <span className="text-slate-900 dark:text-white font-extrabold">Payable Net</span>
-              <span className="text-indigo-600 dark:text-indigo-400 font-black text-xl">
+            <div className="flex justify-between items-center text-base font-black text-slate-900 pt-2 border-t border-slate-200">
+              <span className="text-slate-900 font-extrabold">Payable Net</span>
+              <span className="text-brand-700 font-black text-xl">
                 {netAmount.toLocaleString('en-IN')}
               </span>
             </div>
@@ -521,7 +521,7 @@ const PosBillingPage = () => {
             block
             onClick={handleCheckout}
             disabled={cart.length === 0}
-            className="h-12 gradient-primary border-0 font-bold text-sm shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2"
+            className="h-12 gradient-primary border-0 font-bold text-sm shadow-lg flex items-center justify-center gap-2"
           >
             <CheckCircle size={18} />
             <span>Complete Checkout & Print Bill</span>
@@ -646,7 +646,7 @@ const PosBillingPage = () => {
 
             {/* Barcode Simulator & Terms */}
             <div className="pt-4 text-center border-t border-dashed border-slate-300">
-              <div className="h-10 mx-auto w-48 bg-slate-900 flex items-center justify-center text-white font-mono tracking-widest text-[11px] rounded">
+              <div className="h-10 mx-auto w-48 bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-700 font-mono tracking-widest text-[11px] rounded">
                 *{completedInvoice.invoice_no}*
               </div>
               <p className="text-[10px] text-slate-400 mt-2">

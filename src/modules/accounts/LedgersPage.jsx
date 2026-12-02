@@ -51,13 +51,13 @@ const LedgersPage = () => {
       title: 'Voucher Ref',
       dataIndex: 'ref_no',
       key: 'ref_no',
-      render: (r) => <span className="font-bold text-xs text-indigo-600">{r}</span>,
+      render: (r) => <span className="font-bold text-xs text-brand-700">{r}</span>,
     },
     {
       title: 'Transaction Details',
       dataIndex: 'narration',
       key: 'narration',
-      render: (n) => <span className="text-xs text-slate-700 dark:text-slate-300">{n}</span>,
+      render: (n) => <span className="text-xs text-slate-700">{n}</span>,
     },
     {
       title: 'Debit',
@@ -95,7 +95,7 @@ const LedgersPage = () => {
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Ledgers' }]}
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="w-48">
             <label className="text-xs font-bold text-slate-500 mb-1 block">Account Head:</label>
@@ -128,9 +128,9 @@ const LedgersPage = () => {
         </div>
 
         {activeParty && (
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 flex items-center justify-between">
+          <div className="p-4 rounded-2xl bg-slate-50 flex items-center justify-between">
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">
+              <h4 className="font-bold text-sm text-slate-900">
                 {partyType === 'CUSTOMER' ? activeParty.name : activeParty.supplier_name}
               </h4>
               <p className="text-xs text-slate-400">

@@ -71,7 +71,7 @@ const ImeiTrackingPage = () => {
       key: 'imei1',
       render: (imei1, r) => (
         <div>
-          <span className="font-mono font-bold text-xs text-indigo-600 dark:text-indigo-400">
+          <span className="font-mono font-bold text-xs text-brand-700">
             {imei1}
           </span>
           {r.imei2 && <p className="font-mono text-[10px] text-slate-400">IMEI 2: {r.imei2}</p>}
@@ -89,7 +89,7 @@ const ImeiTrackingPage = () => {
         const prod = products.find((p) => p.product_id === pid);
         return (
           <div>
-            <span className="font-bold text-xs text-slate-800 dark:text-white">
+            <span className="font-bold text-xs text-slate-800">
               {prod?.product_name || 'Smartphone Device'}
             </span>
             <p className="text-[10px] text-slate-400">
@@ -110,7 +110,7 @@ const ImeiTrackingPage = () => {
       key: 'inflow',
       render: (_, r) => (
         <div className="text-xs">
-          <span className="text-slate-600 dark:text-slate-300">{r.supplier_name || 'Vendor'}</span>
+          <span className="text-slate-600">{r.supplier_name || 'Vendor'}</span>
           <p className="text-[10px] text-slate-400">{r.purchase_invoice_no || '-'}</p>
         </div>
       ),
@@ -122,7 +122,7 @@ const ImeiTrackingPage = () => {
         r.sale_invoice_no ? (
           <div className="text-xs">
             <span className="font-semibold text-emerald-600">{r.customer_name}</span>
-            <p className="text-[10px] text-indigo-500 font-mono">{r.sale_invoice_no}</p>
+            <p className="text-[10px] text-brand-600 font-mono">{r.sale_invoice_no}</p>
           </div>
         ) : (
           <span className="text-slate-400 text-xs italic">Unsold (In Counter)</span>
@@ -163,7 +163,7 @@ const ImeiTrackingPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         {/* Search Bar with Fast Scanner look */}
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
@@ -263,10 +263,10 @@ const ImeiTrackingPage = () => {
       >
         {selectedImeiDossier && (
           <div className="space-y-4 pt-2 text-xs">
-            <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold text-indigo-500 uppercase">Primary IMEI</span>
-                <h3 className="text-base font-mono font-black text-indigo-950 dark:text-indigo-200">
+                <span className="text-[10px] font-bold text-brand-700 uppercase">Primary IMEI</span>
+                <h3 className="text-base font-mono font-black text-slate-900">
                   {selectedImeiDossier.imei1}
                 </h3>
                 {selectedImeiDossier.imei2 && (
@@ -279,11 +279,11 @@ const ImeiTrackingPage = () => {
             </div>
 
             {/* Timeline View */}
-            <div className="space-y-3 relative pl-6 border-l-2 border-slate-200 dark:border-slate-800 ml-3">
+            <div className="space-y-3 relative pl-6 border-l-2 border-slate-200 ml-3">
               {/* Event 1: Purchase */}
               <div className="relative">
-                <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
-                <h5 className="font-bold text-slate-800 dark:text-white">Inward Received</h5>
+                <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white" />
+                <h5 className="font-bold text-slate-800">Inward Received</h5>
                 <p className="text-slate-500">
                   Received on {selectedImeiDossier.inward_date || '2026-02-10'} from {selectedImeiDossier.supplier_name} under bill {selectedImeiDossier.purchase_invoice_no}.
                 </p>
@@ -292,11 +292,11 @@ const ImeiTrackingPage = () => {
               {/* Event 2: Sale */}
               <div className="relative">
                 <span
-                  className={`absolute -left-[31px] top-0 w-4 h-4 rounded-full border-2 border-white dark:border-slate-900 ${
-                    selectedImeiDossier.sale_invoice_no ? 'bg-indigo-500' : 'bg-slate-300'
+                  className={`absolute -left-[31px] top-0 w-4 h-4 rounded-full border-2 border-white ${
+                    selectedImeiDossier.sale_invoice_no ? 'bg-brand-600' : 'bg-slate-300'
                   }`}
                 />
-                <h5 className="font-bold text-slate-800 dark:text-white">Customer Sale Checkout</h5>
+                <h5 className="font-bold text-slate-800">Customer Sale Checkout</h5>
                 {selectedImeiDossier.sale_invoice_no ? (
                   <p className="text-slate-500">
                     Billed to <strong>{selectedImeiDossier.customer_name}</strong> on {selectedImeiDossier.sold_date} under Invoice <strong>{selectedImeiDossier.sale_invoice_no}</strong>.
@@ -308,8 +308,8 @@ const ImeiTrackingPage = () => {
 
               {/* Event 3: Warranty */}
               <div className="relative">
-                <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-purple-500 border-2 border-white dark:border-slate-900" />
-                <h5 className="font-bold text-slate-800 dark:text-white">Manufacturer Warranty</h5>
+                <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-brand-400 border-2 border-white" />
+                <h5 className="font-bold text-slate-800">Manufacturer Warranty</h5>
                 <p className="text-slate-500">
                   Authorized 1-year brand replacement warranty valid until {selectedImeiDossier.warranty_expiry}.
                 </p>

@@ -50,7 +50,7 @@ const SalesReturnsPage = () => {
       title: 'Original Invoice',
       dataIndex: 'invoice_no',
       key: 'invoice_no',
-      render: (inv) => <span className="font-semibold text-slate-700 dark:text-slate-300">{inv}</span>,
+      render: (inv) => <span className="font-semibold text-slate-700">{inv}</span>,
     },
     {
       title: 'Customer',
@@ -64,7 +64,7 @@ const SalesReturnsPage = () => {
       render: (prod, r) => (
         <div>
           <p className="font-bold text-xs">{prod}</p>
-          {r.imei && <p className="text-[10px] text-indigo-500 font-mono">IMEI: {r.imei}</p>}
+          {r.imei && <p className="text-[10px] text-brand-600 font-mono">IMEI: {r.imei}</p>}
         </div>
       ),
     },
@@ -73,7 +73,7 @@ const SalesReturnsPage = () => {
       dataIndex: 'refund_amount',
       key: 'refund_amount',
       render: (amt) => (
-        <span className="font-extrabold text-slate-900 dark:text-white">
+        <span className="font-extrabold text-slate-900">
           {Number(amt).toLocaleString('en-IN')}
         </span>
       ),
@@ -110,7 +110,7 @@ const SalesReturnsPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={returns} columns={columns} rowKey="return_id" pagination={{ pageSize: 8 }} />
       </div>
 

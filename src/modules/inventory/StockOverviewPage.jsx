@@ -48,7 +48,7 @@ const StockOverviewPage = () => {
       key: 'product_name',
       render: (name, r) => (
         <div>
-          <span className="font-bold text-xs text-slate-800 dark:text-white">{name}</span>
+          <span className="font-bold text-xs text-slate-800">{name}</span>
           <p className="text-[10px] text-slate-400 font-mono">{r.model_number}</p>
         </div>
       ),
@@ -67,7 +67,7 @@ const StockOverviewPage = () => {
       dataIndex: 'is_serial_tracked',
       key: 'is_serial_tracked',
       render: (tracked) => (
-        <Tag color={tracked ? 'purple' : 'default'} className="text-[10px] font-bold">
+        <Tag color={tracked ? 'lime' : 'default'} className="text-[10px] font-bold">
           {tracked ? 'IMEI / SERIAL' : 'STANDARD'}
         </Tag>
       ),
@@ -82,7 +82,7 @@ const StockOverviewPage = () => {
       title: 'Stock Valuation',
       key: 'valuation',
       render: (_, r) => (
-        <span className="font-bold text-xs text-slate-900 dark:text-white">
+        <span className="font-bold text-xs text-slate-900">
           {(Number(r.purchase_rate || 0) * Number(r.current_stock || 0)).toLocaleString('en-IN')}
         </span>
       ),
@@ -97,8 +97,8 @@ const StockOverviewPage = () => {
           <span
             className={`font-black text-xs px-2.5 py-0.5 rounded-full ${
               isLow
-                ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
-                : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
+                ? 'bg-rose-100 text-rose-700'
+                : 'bg-emerald-100 text-emerald-700'
             }`}
           >
             {stock} Units
@@ -151,7 +151,7 @@ const StockOverviewPage = () => {
         />
       </div>
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
             prefix={<Search size={16} className="text-slate-400 mr-1" />}

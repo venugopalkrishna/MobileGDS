@@ -45,8 +45,8 @@ const DayBookPage = () => {
         <span
           className={`inline-flex items-center gap-1 font-bold text-[10px] px-2 py-0.5 rounded-full ${
             type === 'RECEIPT'
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-rose-50 text-rose-700'
           }`}
         >
           {type === 'RECEIPT' ? <ArrowDownLeft size={11} /> : <ArrowUpRight size={11} />}
@@ -60,7 +60,7 @@ const DayBookPage = () => {
       key: 'ref_no',
       render: (ref, r) => (
         <div>
-          <span className="font-bold text-xs text-indigo-600 dark:text-indigo-400">{ref}</span>
+          <span className="font-bold text-xs text-brand-700">{ref}</span>
           <p className="text-[10px] text-slate-400">{r.voucher_type}</p>
         </div>
       ),
@@ -71,7 +71,7 @@ const DayBookPage = () => {
       key: 'party_name',
       render: (party, r) => (
         <div>
-          <span className="font-bold text-xs text-slate-800 dark:text-white">{party}</span>
+          <span className="font-bold text-xs text-slate-800">{party}</span>
           <p className="text-[10px] text-slate-500 line-clamp-1">{r.narration}</p>
         </div>
       ),
@@ -123,7 +123,7 @@ const DayBookPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         {/* Filter & Summary Header */}
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
@@ -152,7 +152,7 @@ const DayBookPage = () => {
         <Table dataSource={filtered} columns={columns} rowKey="id" pagination={{ pageSize: 8 }} />
 
         {/* Total Debit / Credit Footer Summary */}
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs font-bold gap-3">
+        <div className="p-4 rounded-2xl bg-slate-50 flex flex-col sm:flex-row items-center justify-between text-xs font-bold gap-3">
           <span className="text-slate-500">Day Total Summary:</span>
           <div className="flex items-center gap-6">
             <span className="text-emerald-600">
@@ -161,7 +161,7 @@ const DayBookPage = () => {
             <span className="text-rose-500">
               Total Outflow (Credit): {totalCredit.toLocaleString('en-IN')}
             </span>
-            <span className="text-slate-900 dark:text-white">
+            <span className="text-slate-900">
               Net Shift Difference: {(totalDebit - totalCredit).toLocaleString('en-IN')}
             </span>
           </div>

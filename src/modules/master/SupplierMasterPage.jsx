@@ -33,7 +33,7 @@ const SupplierMasterPage = () => {
       key: 'supplier_name',
       render: (name, r) => (
         <div>
-          <span className="font-bold text-slate-800 dark:text-white">{name}</span>
+          <span className="font-bold text-slate-800">{name}</span>
           <p className="text-[10px] text-slate-400">Contact: {r.contact_person}</p>
         </div>
       ),
@@ -54,7 +54,7 @@ const SupplierMasterPage = () => {
       title: 'GSTIN',
       dataIndex: 'gstin',
       key: 'gstin',
-      render: (g) => <span className="font-mono text-xs text-indigo-500">{g}</span>,
+      render: (g) => <span className="font-mono text-xs text-brand-600">{g}</span>,
     },
     {
       title: 'Payable Balance',
@@ -86,7 +86,7 @@ const SupplierMasterPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={suppliers} columns={columns} rowKey="supplier_id" pagination={false} />
       </div>
 

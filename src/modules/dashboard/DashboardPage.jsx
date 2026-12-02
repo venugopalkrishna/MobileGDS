@@ -19,6 +19,7 @@ import { useNavigate } from 'react-router-dom';
 import StatCard from '../../components/common/StatCard';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
+import { useAppTheme } from '../../context/ThemeContext';
 import {
   AreaChart,
   Area,
@@ -50,6 +51,7 @@ const BRAND_SHARE_DATA = [
 
 const DashboardPage = () => {
   const navigate = useNavigate();
+  const { activeColor } = useAppTheme();
   const [invoices, setInvoices] = useState([]);
   const [products, setProducts] = useState([]);
   const [imeis, setImeis] = useState([]);
@@ -110,7 +112,7 @@ const DashboardPage = () => {
         const b = p.brand_name || 'Other';
         brandCounts[b] = (brandCounts[b] || 0) + (p.current_stock || 1);
       });
-      const colors = ['#6366f1', '#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'];
+      const colors = [activeColor.primary, '#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6'];
       const total = Object.values(brandCounts).reduce((a, b) => a + b, 0) || 1;
       return Object.entries(brandCounts).slice(0, 5).map(([name, count], i) => ({
         name,
@@ -127,7 +129,7 @@ const DashboardPage = () => {
       dataIndex: 'invoice_no',
       key: 'invoice_no',
       render: (text) => (
-        <span className="font-bold text-xs text-indigo-600 dark:text-indigo-400">{text}</span>
+        <span className="font-bold text-xs text-brand-700">{text}</span>
       ),
     },
     {
@@ -136,7 +138,7 @@ const DashboardPage = () => {
       key: 'customer_name',
       render: (name, record) => (
         <div>
-          <p className="font-semibold text-xs text-slate-800 dark:text-slate-200">{name}</p>
+          <p className="font-semibold text-xs text-slate-800">{name}</p>
           <p className="text-[10px] text-slate-400">{record.customer_phone}</p>
         </div>
       ),
@@ -146,7 +148,7 @@ const DashboardPage = () => {
       dataIndex: 'net_amount',
       key: 'net_amount',
       render: (amount) => (
-        <span className="font-extrabold text-xs text-slate-900 dark:text-white">
+        <span className="font-extrabold text-xs text-slate-900">
           {Number(amount).toLocaleString('en-IN')}
         </span>
       ),
@@ -156,7 +158,7 @@ const DashboardPage = () => {
       dataIndex: 'payment_mode',
       key: 'payment_mode',
       render: (mode) => (
-        <Tag color="geekblue" className="text-[10px] font-semibold rounded-md">
+        <Tag color="lime" className="text-[10px] font-semibold rounded-md">
           {mode}
         </Tag>
       ),
@@ -172,17 +174,17 @@ const DashboardPage = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Action Buttons */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 glass-card p-6 rounded-3xl">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               Store Command Dashboard
             </h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+            <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-brand-50 text-brand-700 border border-brand-200">
               Live Terminal
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Real-time sales performance, stock balances, IMEI registry, and cash book metrics.
           </p>
         </div>
@@ -193,7 +195,7 @@ const DashboardPage = () => {
             size="large"
             icon={<ShoppingCart size={18} />}
             onClick={() => navigate('/sale/pos')}
-            className="gradient-primary border-0 font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 h-11"
+            className="gradient-primary border-0 font-bold shadow-md flex items-center gap-2 h-11"
           >
             Launch POS Counter
           </Button>
@@ -260,16 +262,16 @@ const DashboardPage = () => {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
-          className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800"
+          className="lg:col-span-2 glass-card p-6 rounded-3xl"
         >
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-extrabold text-base text-slate-800 dark:text-white">
+              <h3 className="font-extrabold text-base text-slate-800">
                 Revenue & Sales Trajectory
               </h3>
               <p className="text-xs text-slate-400">Daily billed turnover across all payment modes</p>
             </div>
-            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-lg">
+            <span className="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-1 rounded-lg">
               This Week
             </span>
           </div>
@@ -279,11 +281,11 @@ const DashboardPage = () => {
               <AreaChart data={salesTrendData}>
                 <defs>
                   <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor={activeColor.primary} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={activeColor.primary} stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.5} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" opacity={0.6} />
                 <XAxis dataKey="day" stroke="#94a3b8" fontSize={11} tickLine={false} />
                 <YAxis
                   stroke="#94a3b8"
@@ -296,13 +298,13 @@ const DashboardPage = () => {
                   contentStyle={{
                     borderRadius: 12,
                     border: '1px solid #e2e8f0',
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)',
+                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.08)',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="sales"
-                  stroke="#6366f1"
+                  stroke={activeColor.primary}
                   strokeWidth={3}
                   fillOpacity={1}
                   fill="url(#salesGrad)"
@@ -317,10 +319,10 @@ const DashboardPage = () => {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
-          className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between"
+          className="glass-card p-6 rounded-3xl flex flex-col justify-between"
         >
           <div>
-            <h3 className="font-extrabold text-base text-slate-800 dark:text-white">
+            <h3 className="font-extrabold text-base text-slate-800">
               Brand Market Share
             </h3>
             <p className="text-xs text-slate-400">Share of volume in sales revenue</p>
@@ -345,14 +347,14 @@ const DashboardPage = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="space-y-2 pt-2 border-t border-slate-100">
             {brandShareData.map((b) => (
               <div key={b.name} className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: b.color }} />
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">{b.name}</span>
+                  <span className="font-semibold text-slate-700">{b.name}</span>
                 </div>
-                <span className="font-bold text-slate-900 dark:text-white">{b.value}%</span>
+                <span className="font-bold text-slate-900">{b.value}%</span>
               </div>
             ))}
           </div>
@@ -362,10 +364,10 @@ const DashboardPage = () => {
       {/* Bottom Grid: Recent Invoices + Top Selling Phones */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Invoices Table */}
-        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+        <div className="lg:col-span-2 glass-card p-6 rounded-3xl">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-extrabold text-base text-slate-800 dark:text-white">
+              <h3 className="font-extrabold text-base text-slate-800">
                 Recent Sales Invoices
               </h3>
               <p className="text-xs text-slate-400">Latest completed customer checkout receipts</p>
@@ -373,7 +375,7 @@ const DashboardPage = () => {
             <Button
               type="link"
               onClick={() => navigate('/sale/invoices')}
-              className="font-bold text-xs flex items-center gap-1 text-indigo-600 dark:text-indigo-400 p-0"
+              className="font-bold text-xs flex items-center gap-1 text-brand-700 p-0"
             >
               <span>View All</span>
               <ArrowRight size={14} />
@@ -391,9 +393,9 @@ const DashboardPage = () => {
         </div>
 
         {/* Top Models & Inventory Alert Tracker */}
-        <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
           <div>
-            <h3 className="font-extrabold text-base text-slate-800 dark:text-white">
+            <h3 className="font-extrabold text-base text-slate-800">
               Inventory Watchlist
             </h3>
             <p className="text-xs text-slate-400">Stock health across popular models</p>
@@ -406,12 +408,12 @@ const DashboardPage = () => {
                 return (
                   <div key={p.product_id} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[170px]">
+                      <span className="font-bold text-slate-800 truncate max-w-[170px]">
                         {p.product_name}
                       </span>
                       <span
                         className={`font-extrabold text-xs ${
-                          isLow ? 'text-rose-500' : 'text-emerald-500'
+                          isLow ? 'text-rose-500' : 'text-brand-600'
                         }`}
                       >
                         {p.current_stock} in stock
@@ -421,7 +423,7 @@ const DashboardPage = () => {
                       percent={percent}
                       status={isLow ? 'exception' : 'normal'}
                       showInfo={false}
-                      strokeColor={isLow ? '#f43f5e' : '#6366f1'}
+                      strokeColor={isLow ? '#f43f5e' : activeColor.primary}
                     />
                   </div>
                 );
@@ -432,7 +434,7 @@ const DashboardPage = () => {
           <Button
             block
             onClick={() => navigate('/registers')}
-            className="mt-6 font-bold text-xs h-10 border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400"
+            className="mt-6 font-bold text-xs h-10 border-brand-200 text-brand-700 hover:bg-brand-50"
           >
             Open All Registers Hub (11-in-1)
           </Button>

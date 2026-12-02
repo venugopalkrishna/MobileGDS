@@ -40,7 +40,7 @@ const SalesInvoicesPage = () => {
       title: 'Invoice #',
       dataIndex: 'invoice_no',
       key: 'invoice_no',
-      render: (no) => <span className="font-bold text-indigo-600">{no}</span>,
+      render: (no) => <span className="font-bold text-brand-700">{no}</span>,
     },
     {
       title: 'Date',
@@ -53,7 +53,7 @@ const SalesInvoicesPage = () => {
       key: 'customer_name',
       render: (name, r) => (
         <div>
-          <p className="font-semibold text-xs text-slate-800 dark:text-slate-200">{name}</p>
+          <p className="font-semibold text-xs text-slate-800">{name}</p>
           <p className="text-[10px] text-slate-400">{r.customer_phone}</p>
         </div>
       ),
@@ -63,7 +63,7 @@ const SalesInvoicesPage = () => {
       dataIndex: 'items',
       key: 'items',
       render: (items) => (
-        <span className="text-xs text-slate-600 dark:text-slate-300">
+        <span className="text-xs text-slate-600">
           {items?.map((i) => i.product_name).join(', ') || '1 Device'}
         </span>
       ),
@@ -79,7 +79,7 @@ const SalesInvoicesPage = () => {
       dataIndex: 'net_amount',
       key: 'net_amount',
       render: (amt) => (
-        <span className="font-extrabold text-slate-900 dark:text-white">
+        <span className="font-extrabold text-slate-900">
           {Number(amt).toLocaleString('en-IN')}
         </span>
       ),
@@ -137,7 +137,7 @@ const SalesInvoicesPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         {/* Search & Filter Header */}
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
@@ -178,11 +178,11 @@ const SalesInvoicesPage = () => {
         }
       >
         {selectedInvoice && (
-          <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 space-y-2">
+          <div className="space-y-4 text-xs text-slate-700">
+            <div className="p-4 rounded-xl bg-slate-50 space-y-2">
               <div className="flex justify-between">
                 <span className="text-slate-400">Invoice Number:</span>
-                <span className="font-bold text-slate-900 dark:text-white">
+                <span className="font-bold text-slate-900">
                   {selectedInvoice.invoice_no}
                 </span>
               </div>
@@ -205,25 +205,25 @@ const SalesInvoicesPage = () => {
             </div>
 
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-2">
+              <h4 className="font-bold text-sm text-slate-900 mb-2">
                 Purchased Items
               </h4>
               <div className="space-y-2">
                 {selectedInvoice.items?.map((item, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center"
+                    className="p-3 rounded-xl border border-slate-200 flex justify-between items-center"
                   >
                     <div>
-                      <p className="font-bold text-slate-800 dark:text-slate-200">
+                      <p className="font-bold text-slate-800">
                         {item.product_name}
                       </p>
                       {item.imei1 && (
-                        <p className="text-[11px] text-indigo-500 font-mono">IMEI: {item.imei1}</p>
+                        <p className="text-[11px] text-brand-600 font-mono">IMEI: {item.imei1}</p>
                       )}
                       <p className="text-[10px] text-slate-400">Qty: {item.quantity}</p>
                     </div>
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="font-bold text-slate-900">
                       {Number(item.total_amount).toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -231,7 +231,7 @@ const SalesInvoicesPage = () => {
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900 space-y-1.5">
+            <div className="p-4 rounded-xl bg-brand-50/70 border border-brand-200 space-y-1.5">
               <div className="flex justify-between">
                 <span>Subtotal:</span>
                 <span>{Number(selectedInvoice.sub_total).toLocaleString('en-IN')}</span>
@@ -246,7 +246,7 @@ const SalesInvoicesPage = () => {
                   <span>-{Number(selectedInvoice.discount_amount).toLocaleString('en-IN')}</span>
                 </div>
               )}
-              <div className="flex justify-between font-extrabold text-sm text-indigo-600 dark:text-indigo-400 pt-2 border-t border-indigo-200 dark:border-indigo-800">
+              <div className="flex justify-between font-extrabold text-sm text-brand-700 pt-2 border-t border-brand-200">
                 <span>Grand Total:</span>
                 <span>{Number(selectedInvoice.net_amount).toLocaleString('en-IN')}</span>
               </div>

@@ -105,17 +105,17 @@ const CashRegisterPage = () => {
 
       {/* Denomination Counter Card */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h3 className="font-extrabold text-base text-slate-800 dark:text-white">
+              <h3 className="font-extrabold text-base text-slate-800">
                 Cash Denomination Calculator & Physical Audit
               </h3>
               <p className="text-xs text-slate-400">
                 Count notes in cash drawer to verify zero cash discrepancy.
               </p>
             </div>
-            <Calculator size={20} className="text-indigo-500" />
+            <Calculator size={20} className="text-brand-600" />
           </div>
 
           <div className="space-y-3">
@@ -129,10 +129,10 @@ const CashRegisterPage = () => {
             ].map((d) => (
               <div
                 key={d.key}
-                className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800"
+                className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100"
               >
                 <div className="w-36">
-                  <span className="font-bold text-xs text-slate-800 dark:text-white">
+                  <span className="font-bold text-xs text-slate-800">
                     {d.note}
                   </span>
                 </div>
@@ -148,7 +148,7 @@ const CashRegisterPage = () => {
                 </div>
 
                 <div className="w-32 text-right">
-                  <span className="font-extrabold text-xs text-slate-900 dark:text-white">
+                  <span className="font-extrabold text-xs text-slate-900">
                     = {(denominations[d.key] * d.multiplier).toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -158,13 +158,13 @@ const CashRegisterPage = () => {
         </div>
 
         {/* Verification Summary */}
-        <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+        <div className="glass-card p-6 rounded-3xl border border-slate-200/80 flex flex-col justify-between">
           <div className="space-y-4">
-            <h3 className="font-extrabold text-base text-slate-800 dark:text-white">
+            <h3 className="font-extrabold text-base text-slate-800">
               Drawer Reconciliation
             </h3>
 
-            <div className="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 space-y-2 text-xs">
+            <div className="p-4 rounded-2xl bg-brand-50/70 border border-brand-200 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">Book Balance:</span>
                 <span className="font-bold">
@@ -179,7 +179,7 @@ const CashRegisterPage = () => {
                 </span>
               </div>
 
-              <div className="flex justify-between pt-2 border-t border-indigo-200 dark:border-indigo-800 font-bold">
+              <div className="flex justify-between pt-2 border-t border-brand-200 font-bold">
                 <span>Discrepancy (Diff):</span>
                 <span
                   className={

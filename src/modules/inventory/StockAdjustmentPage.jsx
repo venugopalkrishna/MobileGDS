@@ -48,7 +48,7 @@ const StockAdjustmentPage = () => {
       title: 'Product',
       dataIndex: 'product_name',
       key: 'product_name',
-      render: (p) => <span className="font-bold text-slate-800 dark:text-white">{p}</span>,
+      render: (p) => <span className="font-bold text-slate-800">{p}</span>,
     },
     {
       title: 'Action',
@@ -76,7 +76,7 @@ const StockAdjustmentPage = () => {
       dataIndex: 'cost_impact',
       key: 'cost_impact',
       render: (amt) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="font-bold text-slate-900">
           {Number(amt || 0).toLocaleString('en-IN')}
         </span>
       ),
@@ -101,7 +101,7 @@ const StockAdjustmentPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={adjustments} columns={columns} rowKey="adj_id" pagination={{ pageSize: 8 }} />
       </div>
 

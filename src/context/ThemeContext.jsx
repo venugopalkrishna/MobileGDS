@@ -5,94 +5,163 @@ import { createTheme } from '@mui/material/styles';
 const ThemeContext = createContext(null);
 
 export const THEME_COLORS = {
-  indigo: { name: 'Indigo Sleek', primary: '#4f46e5', accent: '#6366f1' },
-  cyan: { name: 'Ocean Cyan', primary: '#0284c7', accent: '#06b6d4' },
-  emerald: { name: 'Emerald Luxe', primary: '#059669', accent: '#10b981' },
-  violet: { name: 'Royal Violet', primary: '#7c3aed', accent: '#8b5cf6' },
-  rose: { name: 'Crimson Rose', primary: '#e11d48', accent: '#f43f5e' },
+  lime: {
+    name: 'Lime Fresh',
+    primary: '#65a30d',
+    accent: '#84cc16',
+    text: '#4d7c0f',
+    soft: '#f7fee7',
+    tint: '#ecfccb',
+    border: '#d9f99d',
+    rgb: '101, 163, 13',
+  },
+  emerald: {
+    name: 'Emerald Luxe',
+    primary: '#059669',
+    accent: '#10b981',
+    text: '#047857',
+    soft: '#ecfdf5',
+    tint: '#d1fae5',
+    border: '#a7f3d0',
+    rgb: '5, 150, 105',
+  },
+  cyan: {
+    name: 'Ocean Cyan',
+    primary: '#0284c7',
+    accent: '#0ea5e9',
+    text: '#0369a1',
+    soft: '#f0f9ff',
+    tint: '#e0f2fe',
+    border: '#bae6fd',
+    rgb: '2, 132, 199',
+  },
+  indigo: {
+    name: 'Indigo Sleek',
+    primary: '#4f46e5',
+    accent: '#6366f1',
+    text: '#4338ca',
+    soft: '#eef2ff',
+    tint: '#e0e7ff',
+    border: '#c7d2fe',
+    rgb: '79, 70, 229',
+  },
+  violet: {
+    name: 'Royal Violet',
+    primary: '#7c3aed',
+    accent: '#8b5cf6',
+    text: '#6d28d9',
+    soft: '#f5f3ff',
+    tint: '#ede9fe',
+    border: '#ddd6fe',
+    rgb: '124, 58, 237',
+  },
+  rose: {
+    name: 'Crimson Rose',
+    primary: '#e11d48',
+    accent: '#f43f5e',
+    text: '#be123c',
+    soft: '#fff1f2',
+    tint: '#ffe4e6',
+    border: '#fecdd3',
+    rgb: '225, 29, 72',
+  },
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('theme_dark') === 'true';
-  });
-
   const [colorPreset, setColorPreset] = useState(() => {
-    return localStorage.getItem('theme_color') || 'indigo';
+    const saved = localStorage.getItem('nexmobile_theme_color');
+    return saved && THEME_COLORS[saved] ? saved : 'lime';
   });
 
-  useEffect(() => {
-    localStorage.setItem('theme_dark', isDarkMode);
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDarkMode]);
+  const activeColor = THEME_COLORS[colorPreset] || THEME_COLORS.lime;
 
   useEffect(() => {
-    localStorage.setItem('theme_color', colorPreset);
-  }, [colorPreset]);
+    // Ensure white/light theme is always active (no dark/black mode)
+    document.documentElement.classList.remove('dark');
+    localStorage.removeItem('theme_dark');
+  }, []);
 
-  const activeColor = THEME_COLORS[colorPreset] || THEME_COLORS.indigo;
+  useEffect(() => {
+    localStorage.setItem('nexmobile_theme_color', colorPreset);
+    const root = document.documentElement;
+    root.style.setProperty('--brand-primary', activeColor.primary);
+    root.style.setProperty('--brand-accent', activeColor.accent);
+    root.style.setProperty('--brand-text', activeColor.text);
+    root.style.setProperty('--brand-soft', activeColor.soft);
+    root.style.setProperty('--brand-tint', activeColor.tint);
+    root.style.setProperty('--brand-border', activeColor.border);
+    root.style.setProperty('--brand-rgb', activeColor.rgb);
+  }, [colorPreset, activeColor]);
 
-  // Ant Design Custom Theme Configuration
+  // Ant Design Custom White & Accent Theme Configuration
   const antdThemeConfig = {
-    algorithm: isDarkMode ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+    algorithm: antdTheme.defaultAlgorithm,
     token: {
       colorPrimary: activeColor.primary,
       borderRadius: 10,
       fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-      colorBgContainer: isDarkMode ? '#1e293b' : '#ffffff',
-      colorBgElevated: isDarkMode ? '#334155' : '#ffffff',
-      colorBorder: isDarkMode ? '#334155' : '#e2e8f0',
-      boxShadowSecondary: '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
+      colorBgLayout: '#f8faf5',
+      colorBgContainer: '#ffffff',
+      colorBgElevated: '#ffffff',
+      colorBorder: '#e2e8f0',
+      colorBorderSecondary: '#f1f5f9',
+      colorText: '#1e293b',
+      colorTextSecondary: '#475569',
+      boxShadowSecondary: '0 10px 30px -5px rgba(15, 23, 42, 0.08)',
     },
     components: {
       Button: {
         fontWeight: 600,
         controlHeight: 38,
-        borderRadius: 8,
+        borderRadius: 10,
       },
       Table: {
-        headerBg: isDarkMode ? '#0f172a' : '#f8fafc',
-        headerColor: isDarkMode ? '#94a3b8' : '#475569',
-        rowHoverBg: isDarkMode ? '#334155' : '#f1f5f9',
-        borderRadiusLG: 12,
+        headerBg: '#f9fbf6',
+        headerColor: '#475569',
+        borderColor: '#eef2e6',
+        rowHoverBg: activeColor.soft,
+        headerSplitColor: 'transparent',
+        borderRadiusLG: 14,
       },
       Card: {
-        borderRadiusLG: 14,
+        borderRadiusLG: 16,
         headerFontSize: 16,
       },
       Input: {
         controlHeight: 40,
-        borderRadius: 8,
+        borderRadius: 10,
+        colorBgContainer: '#ffffff',
       },
       Select: {
         controlHeight: 40,
-        borderRadius: 8,
+        borderRadius: 10,
       },
       Modal: {
-        borderRadiusLG: 16,
+        borderRadiusLG: 18,
+      },
+      Tabs: {
+        inkBarColor: activeColor.primary,
+        itemSelectedColor: activeColor.text,
+        itemHoverColor: activeColor.primary,
       },
     },
   };
 
-  // Material UI Custom Theme Configuration
+  // Material UI Custom White & Accent Theme Configuration
   const muiThemeConfig = createTheme({
     palette: {
-      mode: isDarkMode ? 'dark' : 'light',
+      mode: 'light',
       primary: {
         main: activeColor.primary,
         light: activeColor.accent,
       },
       background: {
-        default: isDarkMode ? '#0f172a' : '#f8fafc',
-        paper: isDarkMode ? '#1e293b' : '#ffffff',
+        default: '#f8faf5',
+        paper: '#ffffff',
       },
       text: {
-        primary: isDarkMode ? '#f8fafc' : '#1e293b',
-        secondary: isDarkMode ? '#94a3b8' : '#64748b',
+        primary: '#1e293b',
+        secondary: '#64748b',
       },
     },
     typography: {
@@ -110,9 +179,9 @@ export const ThemeProvider = ({ children }) => {
   return (
     <ThemeContext.Provider
       value={{
-        isDarkMode,
-        setIsDarkMode,
-        toggleDarkMode: () => setIsDarkMode((prev) => !prev),
+        isDarkMode: false,
+        setIsDarkMode: () => {},
+        toggleDarkMode: () => {},
         colorPreset,
         setColorPreset,
         activeColor,

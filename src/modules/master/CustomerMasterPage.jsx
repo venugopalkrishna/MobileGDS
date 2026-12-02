@@ -39,7 +39,7 @@ const CustomerMasterPage = () => {
       title: 'Customer Name',
       dataIndex: 'name',
       key: 'name',
-      render: (name) => <span className="font-bold text-slate-800 dark:text-white">{name}</span>,
+      render: (name) => <span className="font-bold text-slate-800">{name}</span>,
     },
     {
       title: 'Mobile Phone',
@@ -57,14 +57,14 @@ const CustomerMasterPage = () => {
       title: 'GSTIN',
       dataIndex: 'gstin',
       key: 'gstin',
-      render: (g) => <span className="font-mono text-xs text-indigo-500">{g || '-'}</span>,
+      render: (g) => <span className="font-mono text-xs text-brand-600">{g || '-'}</span>,
     },
     {
       title: 'Credit Limit',
       dataIndex: 'credit_limit',
       key: 'credit_limit',
       render: (lim) => (
-        <span className="text-xs text-slate-600 dark:text-slate-300">
+        <span className="text-xs text-slate-600">
           {Number(lim || 0).toLocaleString('en-IN')}
         </span>
       ),
@@ -87,7 +87,7 @@ const CustomerMasterPage = () => {
       title: 'Loyalty Points',
       dataIndex: 'loyalty_points',
       key: 'loyalty_points',
-      render: (pts) => <span className="text-xs font-semibold text-purple-600">{pts || 0} pts</span>,
+      render: (pts) => <span className="text-xs font-semibold text-brand-700">{pts || 0} pts</span>,
     },
   ];
 
@@ -109,7 +109,7 @@ const CustomerMasterPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
         <Input
           prefix={<Search size={16} className="text-slate-400 mr-1" />}
           placeholder="Search customer name, mobile, email..."

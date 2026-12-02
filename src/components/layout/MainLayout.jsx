@@ -8,7 +8,7 @@ const MainLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors duration-300">
+    <div className="min-h-screen bg-[#f8faf5] flex flex-col transition-colors duration-300">
       {/* Sidebar Navigation */}
       <Sidebar collapsed={collapsed} />
 
@@ -34,7 +34,7 @@ const MainLayout = () => {
         </main>
 
         {/* Global Footer */}
-        <footer className="py-4 px-6 text-center text-xs text-slate-400 dark:text-slate-600 border-t border-slate-200/60 dark:border-slate-800">
+        <footer className="py-4 px-6 text-center text-xs text-slate-500 bg-white/80 border-t border-slate-200/70">
           <span>NexMobile Retail Suite - Standalone Local Edition - All Rights Reserved</span>
         </footer>
       </div>

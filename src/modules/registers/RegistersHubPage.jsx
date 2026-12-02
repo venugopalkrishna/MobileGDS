@@ -76,7 +76,7 @@ const RegistersHubPage = () => {
       title: 'Invoice No',
       dataIndex: 'invoice_no',
       key: 'invoice_no',
-      render: (no) => <span className="font-bold text-indigo-600">{no}</span>,
+      render: (no) => <span className="font-bold text-brand-700">{no}</span>,
     },
     { title: 'Date', dataIndex: 'invoice_date', key: 'invoice_date' },
     { title: 'Customer', dataIndex: 'customer_name', key: 'customer_name' },
@@ -97,7 +97,7 @@ const RegistersHubPage = () => {
       dataIndex: 'net_amount',
       key: 'net_amount',
       render: (amt) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="font-bold text-slate-900">
           {Number(amt).toLocaleString('en-IN')}
         </span>
       ),
@@ -112,7 +112,7 @@ const RegistersHubPage = () => {
       title: 'Bill No',
       dataIndex: 'bill_no',
       key: 'bill_no',
-      render: (no) => <span className="font-bold text-indigo-600">{no}</span>,
+      render: (no) => <span className="font-bold text-brand-700">{no}</span>,
     },
     { title: 'Date', dataIndex: 'bill_date', key: 'bill_date' },
     { title: 'Supplier Name', dataIndex: 'supplier_name', key: 'supplier_name' },
@@ -121,7 +121,7 @@ const RegistersHubPage = () => {
       dataIndex: 'total_amount',
       key: 'total_amount',
       render: (amt) => (
-        <span className="font-bold text-slate-900 dark:text-white">
+        <span className="font-bold text-slate-900">
           {Number(amt).toLocaleString('en-IN')}
         </span>
       ),
@@ -182,7 +182,7 @@ const RegistersHubPage = () => {
       title: 'IMEI 1',
       dataIndex: 'imei1',
       key: 'imei1',
-      render: (imei) => <span className="font-mono font-bold text-indigo-600">{imei}</span>,
+      render: (imei) => <span className="font-mono font-bold text-brand-700">{imei}</span>,
     },
     { title: 'Serial No', dataIndex: 'serial_no', key: 'serial_no' },
     { title: 'Color / Spec', key: 'spec', render: (_, r) => `${r.color} - ${r.storage}` },
@@ -259,7 +259,7 @@ const RegistersHubPage = () => {
       title: 'Total Tax Billed',
       dataIndex: 'tax_amount',
       key: 'tax_amount',
-      render: (t) => <span className="font-bold text-indigo-600">{Number(t).toLocaleString('en-IN')}</span>,
+      render: (t) => <span className="font-bold text-brand-700">{Number(t).toLocaleString('en-IN')}</span>,
     },
     {
       title: 'Total Invoice Value',
@@ -281,7 +281,7 @@ const RegistersHubPage = () => {
         <div className="space-y-4">
           <div className="flex justify-between items-center text-xs">
             <span className="text-slate-400">Total Invoices: {invoices.length}</span>
-            <span className="font-bold text-indigo-600">
+            <span className="font-bold text-brand-700">
               Total Sales: {invoices.reduce((s, i) => s + Number(i.net_amount || 0), 0).toLocaleString('en-IN')}
             </span>
           </div>
@@ -338,27 +338,27 @@ const RegistersHubPage = () => {
         </span>
       ),
       children: (
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 space-y-3 text-xs">
+        <div className="p-4 rounded-2xl bg-slate-50 space-y-3 text-xs">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-xl">
+            <div className="p-3 bg-white rounded-xl">
               <span className="text-slate-400 block">Opening Cash:</span>
               <span className="font-bold text-sm">{cashRegister?.opening_balance?.toLocaleString('en-IN')}</span>
             </div>
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-xl">
+            <div className="p-3 bg-white rounded-xl">
               <span className="text-slate-400 block">Cash Sales Inflow:</span>
               <span className="font-bold text-sm text-emerald-600">
                 +{cashRegister?.cash_in?.toLocaleString('en-IN')}
               </span>
             </div>
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-xl">
+            <div className="p-3 bg-white rounded-xl">
               <span className="text-slate-400 block">Cash Expenses:</span>
               <span className="font-bold text-sm text-rose-500">
                 -{cashRegister?.cash_out?.toLocaleString('en-IN')}
               </span>
             </div>
-            <div className="p-3 bg-white dark:bg-slate-900 rounded-xl">
+            <div className="p-3 bg-white rounded-xl">
               <span className="text-slate-400 block">Current Closing Cash:</span>
-              <span className="font-black text-sm text-indigo-600">
+              <span className="font-black text-sm text-brand-700">
                 {cashRegister?.closing_balance?.toLocaleString('en-IN')}
               </span>
             </div>
@@ -378,7 +378,7 @@ const RegistersHubPage = () => {
           {bankAccounts.map((b) => (
             <div
               key={b.account_id}
-              className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-center"
+              className="p-4 rounded-2xl border border-slate-200 flex justify-between items-center"
             >
               <div>
                 <h4 className="font-bold text-sm">{b.bank_name}</h4>
@@ -386,7 +386,7 @@ const RegistersHubPage = () => {
                   {b.account_number} - IFSC: {b.ifsc}
                 </p>
               </div>
-              <span className="text-base font-extrabold text-slate-900 dark:text-white">
+              <span className="text-base font-extrabold text-slate-900">
                 {Number(b.balance).toLocaleString('en-IN')}
               </span>
             </div>
@@ -458,19 +458,19 @@ const RegistersHubPage = () => {
       children: (
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+            <div className="p-3 rounded-2xl bg-slate-50">
               <span className="text-xs text-slate-400">Total Taxable Outward Sales:</span>
-              <h4 className="text-base font-extrabold text-slate-900 dark:text-white">
+              <h4 className="text-base font-extrabold text-slate-900">
                 {totalTaxable.toLocaleString('en-IN')}
               </h4>
             </div>
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+            <div className="p-3 rounded-2xl bg-slate-50">
               <span className="text-xs text-slate-400">Total GST Collected (Output Liability):</span>
-              <h4 className="text-base font-extrabold text-indigo-600 dark:text-indigo-400">
+              <h4 className="text-base font-extrabold text-brand-700">
                 {totalGst.toLocaleString('en-IN')}
               </h4>
             </div>
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+            <div className="p-3 rounded-2xl bg-slate-50">
               <span className="text-xs text-slate-400">Eligible Input Tax Credit (Purchases):</span>
               <h4 className="text-base font-extrabold text-emerald-600">
                 {(totalGst * 0.85).toLocaleString('en-IN')}
@@ -498,7 +498,7 @@ const RegistersHubPage = () => {
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}

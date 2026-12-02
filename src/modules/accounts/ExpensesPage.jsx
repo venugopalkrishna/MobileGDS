@@ -42,7 +42,7 @@ const ExpensesPage = () => {
       title: 'Expense Category',
       dataIndex: 'category',
       key: 'category',
-      render: (cat) => <span className="font-bold text-xs text-slate-800 dark:text-white">{cat}</span>,
+      render: (cat) => <span className="font-bold text-xs text-slate-800">{cat}</span>,
     },
     {
       title: 'Amount',
@@ -69,7 +69,7 @@ const ExpensesPage = () => {
       title: 'Bill / Voucher #',
       dataIndex: 'bill_no',
       key: 'bill_no',
-      render: (b) => <span className="font-mono text-xs text-indigo-500">{b || '-'}</span>,
+      render: (b) => <span className="font-mono text-xs text-brand-600">{b || '-'}</span>,
     },
     {
       title: 'Notes',
@@ -121,7 +121,7 @@ const ExpensesPage = () => {
         />
       </div>
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
         <Table dataSource={expenses} columns={columns} rowKey="expense_id" pagination={{ pageSize: 8 }} />
       </div>
 
