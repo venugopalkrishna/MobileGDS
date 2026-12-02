@@ -1,14 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Select, Tag } from 'antd';
-import { FileSpreadsheet, User, Truck } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const LedgersPage = () => {
   const [partyType, setPartyType] = useState('CUSTOMER');
   const [customers, setCustomers] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
-  const [selectedPartyId, setSelectedPartyId] = useState(1);
+  const [selectedPartyId, setSelectedPartyId] = useState('1');
   const [dayBook, setDayBook] = useState([]);
 
   useEffect(() => {
@@ -24,14 +31,16 @@ const LedgersPage = () => {
     setCustomers(cust || []);
     setSuppliers(sup || []);
     setDayBook(db || []);
+    if (cust?.length > 0) {
+      setSelectedPartyId(String(cust[0].customer_id));
+    }
   };
 
   const parties = partyType === 'CUSTOMER' ? customers : suppliers;
   const activeParty = parties.find(
-    (p) => (partyType === 'CUSTOMER' ? p.customer_id : p.supplier_id) === selectedPartyId
+    (p) => String(partyType === 'CUSTOMER' ? p.customer_id : p.supplier_id) === String(selectedPartyId)
   );
 
-  // Filter day book entries matching active party name
   const partyEntries = dayBook.filter((e) =>
     activeParty?.name
       ? e.party_name?.toLowerCase().includes(activeParty.name.toLowerCase())
@@ -95,40 +104,50 @@ const LedgersPage = () => {
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Ledgers' }]}
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
+      <div className="glass-card p-6 rounded-3xl space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
-          <div className="w-48">
-            <label className="text-xs font-bold text-slate-500 mb-1 block">Account Head:</label>
+          <div className="w-full sm:w-52 space-y-1.5">
+            <Label>Account Head:</Label>
             <Select
-              className="w-full"
               value={partyType}
-              onChange={(val) => {
+              onValueChange={(val) => {
                 setPartyType(val);
-                setSelectedPartyId(val === 'CUSTOMER' ? customers[0]?.customer_id : suppliers[0]?.supplier_id);
+                const first = val === 'CUSTOMER' ? customers[0]?.customer_id : suppliers[0]?.supplier_id;
+                if (first != null) setSelectedPartyId(String(first));
               }}
-              options={[
-                { value: 'CUSTOMER', label: 'Customers (Debtors)' },
-                { value: 'SUPPLIER', label: 'Suppliers (Creditors)' },
-              ]}
-            />
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Account Head" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="CUSTOMER">Customers (Debtors)</SelectItem>
+                <SelectItem value="SUPPLIER">Suppliers (Creditors)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
-          <div className="flex-1">
-            <label className="text-xs font-bold text-slate-500 mb-1 block">Select Ledger Account:</label>
-            <Select
-              className="w-full"
-              value={selectedPartyId}
-              onChange={setSelectedPartyId}
-              options={parties.map((p) => ({
-                value: partyType === 'CUSTOMER' ? p.customer_id : p.supplier_id,
-                label: partyType === 'CUSTOMER' ? `${p.name} (${p.phone})` : p.supplier_name,
-              }))}
-            />
+          <div className="flex-1 space-y-1.5">
+            <Label>Select Ledger Account:</Label>
+            <Select value={selectedPartyId} onValueChange={setSelectedPartyId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select Ledger Account" />
+              </SelectTrigger>
+              <SelectContent>
+                {parties.map((p) => {
+                  const id = partyType === 'CUSTOMER' ? p.customer_id : p.supplier_id;
+                  return (
+                    <SelectItem key={id} value={String(id)}>
+                      {partyType === 'CUSTOMER' ? `${p.name} (${p.phone})` : p.supplier_name}
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
         {activeParty && (
-          <div className="p-4 rounded-2xl bg-slate-50 flex items-center justify-between">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
             <div>
               <h4 className="font-bold text-sm text-slate-900">
                 {partyType === 'CUSTOMER' ? activeParty.name : activeParty.supplier_name}
@@ -151,7 +170,7 @@ const LedgersPage = () => {
           </div>
         )}
 
-        <Table dataSource={partyEntries} columns={columns} rowKey="id" pagination={false} />
+        <DataTable data={partyEntries} columns={columns} rowKey="id" />
       </div>
     </div>
   );

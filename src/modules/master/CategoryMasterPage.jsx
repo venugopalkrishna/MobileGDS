@@ -1,13 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, message, Tag } from 'antd';
-import { Plus, Search, Layers } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from '@/components/ui/sonner';
 
 const CategoryMasterPage = () => {
   const [categories, setCategories] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+  const [categoryName, setCategoryName] = useState('');
+  const [code, setCode] = useState('');
+  const [description, setDescription] = useState('');
 
   useEffect(() => {
     loadCategories();
@@ -18,11 +32,18 @@ const CategoryMasterPage = () => {
     setCategories(data || []);
   };
 
-  const handleCreate = async (values) => {
-    await dataService.addCategory(values);
-    message.success('Category created');
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    if (!categoryName || !code) {
+      toast.error('Please enter category name and code');
+      return;
+    }
+    await dataService.addCategory({ category_name: categoryName, code, description });
+    toast.success('Category created');
     setModalOpen(false);
-    form.resetFields();
+    setCategoryName('');
+    setCode('');
+    setDescription('');
     loadCategories();
   };
 
@@ -31,7 +52,7 @@ const CategoryMasterPage = () => {
       title: 'Code',
       dataIndex: 'code',
       key: 'code',
-      render: (code) => <span className="font-mono text-xs font-bold text-brand-700">{code}</span>,
+      render: (c) => <span className="font-mono text-xs font-bold text-brand-700">{c}</span>,
     },
     {
       title: 'Category Name',
@@ -49,7 +70,11 @@ const CategoryMasterPage = () => {
       title: 'Status',
       dataIndex: 'is_active',
       key: 'is_active',
-      render: (active) => <Tag color={active ? 'green' : 'default'}>{active ? 'Active' : 'Disabled'}</Tag>,
+      render: (active) => (
+        <Badge variant={active ? 'success' : 'secondary'}>
+          {active ? 'Active' : 'Disabled'}
+        </Badge>
+      ),
     },
   ];
 
@@ -60,46 +85,60 @@ const CategoryMasterPage = () => {
         subtitle="Organize product lines: Smartphones, Keypad Phones, Audio, Chargers, Protection, and Wearables."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Categories' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            Add Category
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} />
+            <span>Add Category</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={categories} columns={columns} rowKey="category_id" pagination={false} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={categories} columns={columns} rowKey="category_id" />
       </div>
 
-      <Modal
-        title="Add New Category"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleCreate} className="pt-2">
-          <Form.Item name="category_name" label="Category Name" rules={[{ required: true }]}>
-            <Input placeholder="e.g. Tablets & iPads" />
-          </Form.Item>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add New Category</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-4 pt-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="cat-name">Category Name</Label>
+              <Input
+                id="cat-name"
+                placeholder="e.g. Tablets & iPads"
+                value={categoryName}
+                onChange={(e) => setCategoryName(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="code" label="Category Code" rules={[{ required: true }]}>
-            <Input placeholder="e.g. CAT-TAB" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="cat-code">Category Code</Label>
+              <Input
+                id="cat-code"
+                placeholder="e.g. CAT-TAB"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={2} placeholder="Brief description of product category" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="cat-desc">Description</Label>
+              <Textarea
+                id="cat-desc"
+                rows={2}
+                placeholder="Brief description of product category"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Save Category
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Save Category
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

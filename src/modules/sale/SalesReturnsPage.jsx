@@ -1,14 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, Select, message } from 'antd';
-import { RotateCcw, Plus, Search, ShieldCheck } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from '@/components/ui/sonner';
 
 const SalesReturnsPage = () => {
   const [returns, setReturns] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [invoiceNo, setInvoiceNo] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  const [productName, setProductName] = useState('');
+  const [imei, setImei] = useState('');
+  const [refundAmount, setRefundAmount] = useState('');
+  const [reason, setReason] = useState('');
 
   useEffect(() => {
     loadReturns();
@@ -19,19 +36,29 @@ const SalesReturnsPage = () => {
     setReturns(data || []);
   };
 
-  const handleRecordReturn = async (values) => {
+  const handleRecordReturn = async (e) => {
+    e.preventDefault();
+    if (!invoiceNo || !customerName || !productName || !refundAmount || !reason) {
+      toast.error('Please fill all required return fields');
+      return;
+    }
     const newRet = await dataService.addSalesReturn({
-      invoice_no: values.invoice_no,
-      customer_name: values.customer_name,
-      product_name: values.product_name,
-      imei: values.imei,
-      refund_amount: Number(values.refund_amount),
-      reason: values.reason,
+      invoice_no: invoiceNo,
+      customer_name: customerName,
+      product_name: productName,
+      imei,
+      refund_amount: Number(refundAmount),
+      reason,
     });
     setReturns((prev) => [newRet, ...prev]);
     setModalOpen(false);
-    form.resetFields();
-    message.success('Return processed! Device IMEI reinstated to In-Stock.');
+    setInvoiceNo('');
+    setCustomerName('');
+    setProductName('');
+    setImei('');
+    setRefundAmount('');
+    setReason('');
+    toast.success('Return processed! Device IMEI reinstated to In-Stock.');
   };
 
   const columns = [
@@ -100,57 +127,93 @@ const SalesReturnsPage = () => {
         breadcrumbs={[{ title: 'Sales', path: '/sale/invoices' }, { title: 'Returns' }]}
         extra={
           <Button
-            type="primary"
-            icon={<Plus size={16} />}
             onClick={() => setModalOpen(true)}
-            className="gradient-rose border-0 font-bold h-10"
+            className="gradient-rose border-0 font-bold"
           >
-            Record Sales Return
+            <Plus size={16} />
+            <span>Record Sales Return</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={returns} columns={columns} rowKey="return_id" pagination={{ pageSize: 8 }} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={returns} columns={columns} rowKey="return_id" pageSize={8} />
       </div>
 
-      <Modal
-        title="Process Sales Return / Credit Note"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleRecordReturn} className="pt-2">
-          <Form.Item name="invoice_no" label="Original Invoice Number" rules={[{ required: true }]}>
-            <Input placeholder="e.g. INV-2026-001" />
-          </Form.Item>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Process Sales Return / Credit Note</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleRecordReturn} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="ret-inv">Original Invoice Number</Label>
+              <Input
+                id="ret-inv"
+                placeholder="e.g. INV-2026-001"
+                value={invoiceNo}
+                onChange={(e) => setInvoiceNo(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="customer_name" label="Customer Name" rules={[{ required: true }]}>
-            <Input placeholder="Customer Name" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="ret-cust">Customer Name</Label>
+              <Input
+                id="ret-cust"
+                placeholder="Customer Name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="product_name" label="Device / Product Name" rules={[{ required: true }]}>
-            <Input placeholder="e.g. Samsung Galaxy S25 Ultra" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="ret-prod">Device / Product Name</Label>
+              <Input
+                id="ret-prod"
+                placeholder="e.g. Samsung Galaxy S25 Ultra"
+                value={productName}
+                onChange={(e) => setProductName(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="imei" label="Returned IMEI / Serial No (Will return to Stock)">
-            <Input placeholder="15-digit IMEI number" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="ret-imei">Returned IMEI / Serial No (Will return to Stock)</Label>
+              <Input
+                id="ret-imei"
+                placeholder="15-digit IMEI number"
+                value={imei}
+                onChange={(e) => setImei(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="refund_amount" label="Refund / Credit Amount" rules={[{ required: true }]}>
-            <Input type="number" placeholder="Refund amount" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="ret-amt">Refund / Credit Amount</Label>
+              <Input
+                id="ret-amt"
+                type="number"
+                placeholder="Refund amount"
+                value={refundAmount}
+                onChange={(e) => setRefundAmount(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="reason" label="Reason for Return" rules={[{ required: true }]}>
-            <Input.TextArea rows={2} placeholder="Customer exchange, box unopened, or defective" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="ret-reason">Reason for Return</Label>
+              <Textarea
+                id="ret-reason"
+                rows={2}
+                placeholder="Customer exchange, box unopened, or defective"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-rose border-0">
-            Confirm & Restock Device
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold gradient-rose">
+              Confirm & Restock Device
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

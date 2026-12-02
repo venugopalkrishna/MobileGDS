@@ -1,26 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Tag, message } from 'antd';
-import { AlertTriangle, ShoppingBag, Truck } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import { toast } from '@/components/ui/sonner';
 
 const LowStockAlertPage = () => {
   const [products, setProducts] = useState([]);
-  const [brands, setBrands] = useState([]);
-  const navigate = useNavigate();
 
   useEffect(() => {
     loadData();
   }, []);
 
   const loadData = async () => {
-    const [prods, brs] = await Promise.all([
-      dataService.getProducts(),
-      dataService.getBrands(),
-    ]);
+    const prods = await dataService.getProducts();
     setProducts(prods || []);
-    setBrands(brs || []);
   };
 
   const lowStockProducts = products.filter(
@@ -44,9 +39,9 @@ const LowStockAlertPage = () => {
       dataIndex: 'current_stock',
       key: 'current_stock',
       render: (st) => (
-        <span className="font-black text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full text-xs">
+        <Badge variant="destructive">
           {st} Units Remaining
-        </span>
+        </Badge>
       ),
     },
     {
@@ -66,14 +61,13 @@ const LowStockAlertPage = () => {
     {
       title: 'Action',
       key: 'act',
+      sortable: false,
       render: (_, r) => (
         <Button
-          size="small"
-          type="primary"
+          size="xs"
           onClick={() => {
-            message.info(`Created Purchase Requisition for ${r.product_name}`);
+            toast.info(`Created Purchase Requisition for ${r.product_name}`);
           }}
-          className="text-xs font-bold"
         >
           Draft Purchase PO
         </Button>
@@ -89,14 +83,14 @@ const LowStockAlertPage = () => {
         breadcrumbs={[{ title: 'Inventory', path: '/inventory/stock' }, { title: 'Low Stock' }]}
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
+      <div className="glass-card p-6 rounded-3xl space-y-4">
         {lowStockProducts.length === 0 ? (
           <div className="text-center py-12 text-slate-400">
-            <p className="font-bold text-emerald-500 text-sm">All products are healthy in stock!</p>
+            <p className="font-bold text-brand-600 text-sm">All products are healthy in stock!</p>
             <p className="text-xs">No items currently below minimum threshold.</p>
           </div>
         ) : (
-          <Table dataSource={lowStockProducts} columns={columns} rowKey="product_id" pagination={false} />
+          <DataTable data={lowStockProducts} columns={columns} rowKey="product_id" />
         )}
       </div>
     </div>

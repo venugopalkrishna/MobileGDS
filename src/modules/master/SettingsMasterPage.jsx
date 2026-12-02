@@ -1,13 +1,37 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Button, Table, message, Popconfirm } from 'antd';
 import { Save, Database, RotateCcw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { toast } from '@/components/ui/sonner';
 
 const SettingsMasterPage = () => {
-  const [settings, setSettings] = useState(null);
   const [taxRates, setTaxRates] = useState([]);
-  const [form] = Form.useForm();
+  const [formState, setFormState] = useState({
+    store_name: '',
+    gstin: '',
+    phone: '',
+    email: '',
+    address: '',
+    invoice_prefix: '',
+    currency_symbol: '',
+    tagline: '',
+  });
 
   useEffect(() => {
     loadSettings();
@@ -18,22 +42,35 @@ const SettingsMasterPage = () => {
       dataService.getStoreSettings(),
       dataService.getTaxRates(),
     ]);
-    setSettings(st);
     setTaxRates(tx || []);
     if (st) {
-      form.setFieldsValue(st);
+      setFormState({
+        store_name: st.store_name || '',
+        gstin: st.gstin || '',
+        phone: st.phone || '',
+        email: st.email || '',
+        address: st.address || '',
+        invoice_prefix: st.invoice_prefix || '',
+        currency_symbol: st.currency_symbol || '',
+        tagline: st.tagline || '',
+      });
     }
   };
 
-  const handleSave = async (values) => {
-    await dataService.updateStoreSettings(values);
-    message.success('Settings and store preferences updated successfully!');
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!formState.store_name || !formState.gstin || !formState.phone) {
+      toast.error('Please fill store name, GSTIN, and phone');
+      return;
+    }
+    await dataService.updateStoreSettings(formState);
+    toast.success('Settings and store preferences updated successfully!');
   };
 
   const handleResetDemoData = async () => {
     await dataService.resetDemoData();
     await loadSettings();
-    message.success('Local demo data restored to defaults!');
+    toast.success('Local demo data restored to defaults!');
   };
 
   const taxColumns = [
@@ -55,66 +92,103 @@ const SettingsMasterPage = () => {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Form: Store Profile & Receipt Settings */}
-        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80">
+        <div className="lg:col-span-2 glass-card p-6 rounded-3xl">
           <h3 className="font-extrabold text-base text-slate-800 mb-4">
             Store Profile & Invoice Header
           </h3>
 
-          <Form form={form} layout="vertical" onFinish={handleSave}>
+          <form onSubmit={handleSave} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Form.Item name="store_name" label="Store / Company Name" rules={[{ required: true }]}>
-                <Input />
-              </Form.Item>
+              <div className="space-y-1.5">
+                <Label htmlFor="set-name">Store / Company Name</Label>
+                <Input
+                  id="set-name"
+                  value={formState.store_name}
+                  onChange={(e) => setFormState((s) => ({ ...s, store_name: e.target.value }))}
+                />
+              </div>
 
-              <Form.Item name="gstin" label="Store GSTIN" rules={[{ required: true }]}>
-                <Input />
-              </Form.Item>
+              <div className="space-y-1.5">
+                <Label htmlFor="set-gstin">Store GSTIN</Label>
+                <Input
+                  id="set-gstin"
+                  value={formState.gstin}
+                  onChange={(e) => setFormState((s) => ({ ...s, gstin: e.target.value }))}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <Form.Item name="phone" label="Contact Mobile" rules={[{ required: true }]}>
-                <Input />
-              </Form.Item>
+              <div className="space-y-1.5">
+                <Label htmlFor="set-phone">Contact Mobile</Label>
+                <Input
+                  id="set-phone"
+                  value={formState.phone}
+                  onChange={(e) => setFormState((s) => ({ ...s, phone: e.target.value }))}
+                />
+              </div>
 
-              <Form.Item name="email" label="Contact Email">
-                <Input />
-              </Form.Item>
+              <div className="space-y-1.5">
+                <Label htmlFor="set-email">Contact Email</Label>
+                <Input
+                  id="set-email"
+                  value={formState.email}
+                  onChange={(e) => setFormState((s) => ({ ...s, email: e.target.value }))}
+                />
+              </div>
             </div>
 
-            <Form.Item name="address" label="Store Address (Appears on Printed Receipts)">
-              <Input.TextArea rows={2} />
-            </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="set-addr">Store Address (Appears on Printed Receipts)</Label>
+              <Textarea
+                id="set-addr"
+                rows={2}
+                value={formState.address}
+                onChange={(e) => setFormState((s) => ({ ...s, address: e.target.value }))}
+              />
+            </div>
 
             <div className="grid grid-cols-3 gap-3">
-              <Form.Item name="invoice_prefix" label="Invoice Prefix">
-                <Input placeholder="INV-2026-" />
-              </Form.Item>
+              <div className="space-y-1.5">
+                <Label htmlFor="set-prefix">Invoice Prefix</Label>
+                <Input
+                  id="set-prefix"
+                  placeholder="INV-2026-"
+                  value={formState.invoice_prefix}
+                  onChange={(e) => setFormState((s) => ({ ...s, invoice_prefix: e.target.value }))}
+                />
+              </div>
 
-              <Form.Item name="currency_symbol" label="Currency Symbol">
-                <Input placeholder="" />
-              </Form.Item>
+              <div className="space-y-1.5">
+                <Label htmlFor="set-curr">Currency Symbol</Label>
+                <Input
+                  id="set-curr"
+                  placeholder="₹"
+                  value={formState.currency_symbol}
+                  onChange={(e) => setFormState((s) => ({ ...s, currency_symbol: e.target.value }))}
+                />
+              </div>
 
-              <Form.Item name="tagline" label="Tagline">
-                <Input placeholder="Your Gadget Hub" />
-              </Form.Item>
+              <div className="space-y-1.5">
+                <Label htmlFor="set-tag">Tagline</Label>
+                <Input
+                  id="set-tag"
+                  placeholder="Your Gadget Hub"
+                  value={formState.tagline}
+                  onChange={(e) => setFormState((s) => ({ ...s, tagline: e.target.value }))}
+                />
+              </div>
             </div>
 
-            <Button
-              type="primary"
-              htmlType="submit"
-              icon={<Save size={16} />}
-              className="gradient-primary border-0 font-bold h-11 px-6 mt-2"
-            >
-              Save Configuration
+            <Button type="submit" size="lg" className="px-6">
+              <Save size={16} />
+              <span>Save Configuration</span>
             </Button>
-          </Form>
+          </form>
         </div>
 
-        {/* Right: Local Storage & Tax Slabs */}
         <div className="space-y-6">
-          {/* Local Storage Card */}
-          <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-3">
+          <div className="glass-card p-6 rounded-3xl space-y-3">
             <div className="flex items-center gap-2">
               <Database size={18} className="text-brand-600" />
               <h3 className="font-extrabold text-sm text-slate-900">
@@ -126,38 +200,41 @@ const SettingsMasterPage = () => {
               All products, invoices, IMEI logs, and accounting registers are saved locally in your browser without a backend API.
             </p>
 
-            <div className="p-3 rounded-2xl bg-slate-50 text-xs flex items-center justify-between">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
                 <span className="font-semibold text-slate-700">
                   Local Persistence Active
                 </span>
               </div>
-              <Popconfirm
-                title="Reset all local data to initial sample state?"
-                onConfirm={handleResetDemoData}
-                okText="Reset"
-                cancelText="Cancel"
-              >
-                <Button size="small" icon={<RotateCcw size={12} />}>
-                  Reset Data
-                </Button>
-              </Popconfirm>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="xs">
+                    <RotateCcw size={12} />
+                    <span>Reset Data</span>
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Reset local demo data?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will restore all products, invoices, IMEIs, and store settings back to the initial sample dataset.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleResetDemoData}>Reset</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
 
-          {/* Tax Rates Master Table */}
-          <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
+          <div className="glass-card p-6 rounded-3xl">
             <h3 className="font-extrabold text-sm text-slate-900 mb-3">
               GST Tax Slabs
             </h3>
-            <Table
-              dataSource={taxRates}
-              columns={taxColumns}
-              rowKey="id"
-              pagination={false}
-              size="small"
-            />
+            <DataTable data={taxRates} columns={taxColumns} rowKey="id" compact />
           </div>
         </div>
       </div>

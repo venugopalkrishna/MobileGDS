@@ -1,14 +1,39 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, Select, message, Tag } from 'antd';
 import { TrendingDown, Plus, DollarSign } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from '@/components/ui/sonner';
 
 const ExpensesPage = () => {
   const [expenses, setExpenses] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [category, setCategory] = useState('Shop Rent');
+  const [amount, setAmount] = useState('');
+  const [paidTo, setPaidTo] = useState('');
+  const [paymentMode, setPaymentMode] = useState('Cash');
+  const [billNo, setBillNo] = useState('');
+  const [notes, setNotes] = useState('');
 
   useEffect(() => {
     loadExpenses();
@@ -19,15 +44,27 @@ const ExpensesPage = () => {
     setExpenses(data || []);
   };
 
-  const handleAddExpense = async (values) => {
+  const handleAddExpense = async (e) => {
+    e.preventDefault();
+    if (!category || !amount || !paidTo) {
+      toast.error('Please fill category, amount, and beneficiary');
+      return;
+    }
     const newExp = await dataService.addExpense({
-      ...values,
-      amount: Number(values.amount),
+      category,
+      amount: Number(amount),
+      paid_to: paidTo,
+      payment_mode: paymentMode,
+      bill_no: billNo,
+      notes,
     });
     setExpenses((prev) => [newExp, ...prev]);
     setModalOpen(false);
-    form.resetFields();
-    message.success('Expense recorded and debited from cash/bank!');
+    setAmount('');
+    setPaidTo('');
+    setBillNo('');
+    setNotes('');
+    toast.success('Expense recorded and debited from cash/bank!');
   };
 
   const totalExpense = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
@@ -63,7 +100,7 @@ const ExpensesPage = () => {
       title: 'Payment Mode',
       dataIndex: 'payment_mode',
       key: 'payment_mode',
-      render: (m) => <Tag color="blue">{m}</Tag>,
+      render: (m) => <Badge variant="default">{m}</Badge>,
     },
     {
       title: 'Bill / Voucher #',
@@ -86,13 +123,9 @@ const ExpensesPage = () => {
         subtitle="Track shop rent, electricity, refreshments, staff incentives, and store maintenance."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Expenses' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            Record Expense
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} />
+            <span>Record Expense</span>
           </Button>
         }
       />
@@ -121,67 +154,100 @@ const ExpensesPage = () => {
         />
       </div>
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={expenses} columns={columns} rowKey="expense_id" pagination={{ pageSize: 8 }} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={expenses} columns={columns} rowKey="expense_id" pageSize={8} />
       </div>
 
-      <Modal
-        title="Record New Store Expense"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleAddExpense} className="pt-2">
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="category" label="Expense Category" rules={[{ required: true }]}>
-              <Select
-                options={[
-                  { value: 'Shop Rent', label: 'Shop Rent' },
-                  { value: 'Store Electricity', label: 'Electricity Bill' },
-                  { value: 'Internet & Telecom', label: 'Broadband / Telecom' },
-                  { value: 'Hospitality & Tea', label: 'Tea, Snacks & Hospitality' },
-                  { value: 'Staff Salary & Incentives', label: 'Staff Salary & Incentives' },
-                  { value: 'Cleaning & Maintenance', label: 'Cleaning & Maintenance' },
-                  { value: 'Marketing & Promotion', label: 'Local Store Ads & Marketing' },
-                ]}
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Record New Store Expense</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAddExpense} className="space-y-3.5 pt-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Expense Category</Label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Shop Rent">Shop Rent</SelectItem>
+                    <SelectItem value="Store Electricity">Electricity Bill</SelectItem>
+                    <SelectItem value="Internet & Telecom">Broadband / Telecom</SelectItem>
+                    <SelectItem value="Hospitality & Tea">Tea, Snacks & Hospitality</SelectItem>
+                    <SelectItem value="Staff Salary & Incentives">Staff Salary & Incentives</SelectItem>
+                    <SelectItem value="Cleaning & Maintenance">Cleaning & Maintenance</SelectItem>
+                    <SelectItem value="Marketing & Promotion">Local Store Ads & Marketing</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="exp-amt">Amount</Label>
+                <Input
+                  id="exp-amt"
+                  type="number"
+                  placeholder="Amount"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="exp-paid">Beneficiary / Paid To</Label>
+                <Input
+                  id="exp-paid"
+                  placeholder="Vendor name"
+                  value={paidTo}
+                  onChange={(e) => setPaidTo(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Payment Mode</Label>
+                <Select value={paymentMode} onValueChange={setPaymentMode}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Mode" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Cash">Cash from Drawer</SelectItem>
+                    <SelectItem value="UPI">Shop UPI</SelectItem>
+                    <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="exp-bill">Bill / Receipt Reference</Label>
+              <Input
+                id="exp-bill"
+                placeholder="Receipt or transaction reference"
+                value={billNo}
+                onChange={(e) => setBillNo(e.target.value)}
               />
-            </Form.Item>
+            </div>
 
-            <Form.Item name="amount" label="Amount" rules={[{ required: true }]}>
-              <Input type="number" placeholder="Amount" />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="paid_to" label="Beneficiary / Paid To" rules={[{ required: true }]}>
-              <Input placeholder="Vendor name" />
-            </Form.Item>
-
-            <Form.Item name="payment_mode" label="Payment Mode" rules={[{ required: true }]}>
-              <Select
-                options={[
-                  { value: 'Cash', label: 'Cash from Drawer' },
-                  { value: 'UPI', label: 'Shop UPI' },
-                  { value: 'Bank Transfer', label: 'Bank Transfer' },
-                ]}
+            <div className="space-y-1.5">
+              <Label htmlFor="exp-notes">Notes</Label>
+              <Textarea
+                id="exp-notes"
+                rows={2}
+                placeholder="Expense details"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
               />
-            </Form.Item>
-          </div>
+            </div>
 
-          <Form.Item name="bill_no" label="Bill / Receipt Reference">
-            <Input placeholder="Receipt or transaction reference" />
-          </Form.Item>
-
-          <Form.Item name="notes" label="Notes">
-            <Input.TextArea rows={2} placeholder="Expense details" />
-          </Form.Item>
-
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Save Expense
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Save Expense
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

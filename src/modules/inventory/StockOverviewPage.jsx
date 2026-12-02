@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Tag, Select, Progress } from 'antd';
-import { Boxes, Search, AlertTriangle, ArrowUpDown, Smartphone } from 'lucide-react';
+import { Boxes, Search, AlertTriangle, Smartphone } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const StockOverviewPage = () => {
   const [products, setProducts] = useState([]);
@@ -67,9 +77,9 @@ const StockOverviewPage = () => {
       dataIndex: 'is_serial_tracked',
       key: 'is_serial_tracked',
       render: (tracked) => (
-        <Tag color={tracked ? 'lime' : 'default'} className="text-[10px] font-bold">
+        <Badge variant={tracked ? 'default' : 'secondary'} className="text-[10px]">
           {tracked ? 'IMEI / SERIAL' : 'STANDARD'}
-        </Tag>
+        </Badge>
       ),
     },
     {
@@ -81,6 +91,7 @@ const StockOverviewPage = () => {
     {
       title: 'Stock Valuation',
       key: 'valuation',
+      sortable: false,
       render: (_, r) => (
         <span className="font-bold text-xs text-slate-900">
           {(Number(r.purchase_rate || 0) * Number(r.current_stock || 0)).toLocaleString('en-IN')}
@@ -94,15 +105,9 @@ const StockOverviewPage = () => {
       render: (stock, r) => {
         const isLow = stock <= (r.min_stock_alert || 3);
         return (
-          <span
-            className={`font-black text-xs px-2.5 py-0.5 rounded-full ${
-              isLow
-                ? 'bg-rose-100 text-rose-700'
-                : 'bg-emerald-100 text-emerald-700'
-            }`}
-          >
+          <Badge variant={isLow ? 'destructive' : 'success'} className="text-[11px]">
             {stock} Units
-          </span>
+          </Badge>
         );
       },
     },
@@ -115,17 +120,12 @@ const StockOverviewPage = () => {
         subtitle="Current branch stock inventory levels, asset valuation, and replenishment status."
         breadcrumbs={[{ title: 'Inventory', path: '/inventory/stock' }, { title: 'Stock Overview' }]}
         extra={
-          <Button
-            type="primary"
-            onClick={() => navigate('/inventory/imei-tracker')}
-            className="gradient-primary border-0 font-bold h-10"
-          >
+          <Button onClick={() => navigate('/inventory/imei-tracker')}>
             IMEI Serial Registry
           </Button>
         }
       />
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           title="Total Stock Units"
@@ -151,29 +151,33 @@ const StockOverviewPage = () => {
         />
       </div>
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
+      <div className="glass-card p-6 rounded-3xl space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
-            prefix={<Search size={16} className="text-slate-400 mr-1" />}
+            prefix={<Search size={16} className="text-slate-400" />}
             placeholder="Search stock by device model..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="max-w-md rounded-xl"
+            className="max-w-md"
             allowClear
           />
 
-          <Select
-            value={selectedBrand}
-            onChange={setSelectedBrand}
-            className="w-44"
-            options={[
-              { value: 'ALL', label: 'All Brands' },
-              ...brands.map((b) => ({ value: b.brand_id, label: b.brand_name })),
-            ]}
-          />
+          <Select value={selectedBrand} onValueChange={setSelectedBrand}>
+            <SelectTrigger className="w-48">
+              <SelectValue placeholder="All Brands" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Brands</SelectItem>
+              {brands.map((b) => (
+                <SelectItem key={b.brand_id} value={String(b.brand_id)}>
+                  {b.brand_name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        <Table dataSource={filtered} columns={columns} rowKey="product_id" pagination={{ pageSize: 8 }} />
+        <DataTable data={filtered} columns={columns} rowKey="product_id" pageSize={8} />
       </div>
     </div>
   );

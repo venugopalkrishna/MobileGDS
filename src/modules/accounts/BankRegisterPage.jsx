@@ -1,14 +1,33 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, Tag, message } from 'antd';
-import { Landmark, Plus, QrCode, CreditCard, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { Landmark, Plus, CreditCard, QrCode } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from '@/components/ui/sonner';
 
 const BankRegisterPage = () => {
   const [bankAccounts, setBankAccounts] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [formState, setFormState] = useState({
+    bank_name: '',
+    account_type: '',
+    account_number: '',
+    ifsc: '',
+    balance: '',
+    branch: '',
+  });
 
   useEffect(() => {
     loadBanks();
@@ -19,15 +38,27 @@ const BankRegisterPage = () => {
     setBankAccounts(data || []);
   };
 
-  const handleAddBank = async (values) => {
+  const handleAddBank = async (e) => {
+    e.preventDefault();
+    if (!formState.bank_name || !formState.account_type || !formState.account_number || !formState.ifsc) {
+      toast.error('Please fill bank name, account type, number, and IFSC');
+      return;
+    }
     const newAcc = await dataService.addBankAccount({
-      ...values,
-      balance: Number(values.balance || 0),
+      ...formState,
+      balance: Number(formState.balance || 0),
     });
     setBankAccounts((prev) => [...prev, newAcc]);
     setModalOpen(false);
-    form.resetFields();
-    message.success('Bank account added to register');
+    setFormState({
+      bank_name: '',
+      account_type: '',
+      account_number: '',
+      ifsc: '',
+      balance: '',
+      branch: '',
+    });
+    toast.success('Bank account linked successfully!');
   };
 
   const totalBankBalance = bankAccounts.reduce((sum, b) => sum + Number(b.balance || 0), 0);
@@ -82,9 +113,9 @@ const BankRegisterPage = () => {
       dataIndex: 'is_primary',
       key: 'is_primary',
       render: (pri) => (
-        <Tag color={pri ? 'lime' : 'default'} className="text-[10px] font-bold">
+        <Badge variant={pri ? 'default' : 'secondary'} className="text-[10px]">
           {pri ? 'PRIMARY MERCHANT' : 'SECONDARY'}
-        </Tag>
+        </Badge>
       ),
     },
   ];
@@ -96,13 +127,9 @@ const BankRegisterPage = () => {
         subtitle="Manage business bank current accounts, UPI QR settlements, card swipes, and RTGS/NEFT transfers."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Bank Register' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            Add Bank Account
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} />
+            <span>Add Bank Account</span>
           </Button>
         }
       />
@@ -131,51 +158,87 @@ const BankRegisterPage = () => {
         />
       </div>
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={bankAccounts} columns={columns} rowKey="account_id" pagination={false} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={bankAccounts} columns={columns} rowKey="account_id" />
       </div>
 
-      <Modal
-        title="Link New Bank Account"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleAddBank} className="pt-2">
-          <Form.Item name="bank_name" label="Bank Name" rules={[{ required: true }]}>
-            <Input placeholder="e.g. State Bank of India" />
-          </Form.Item>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Link New Bank Account</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAddBank} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="bank-name">Bank Name</Label>
+              <Input
+                id="bank-name"
+                placeholder="e.g. State Bank of India"
+                value={formState.bank_name}
+                onChange={(e) => setFormState((s) => ({ ...s, bank_name: e.target.value }))}
+              />
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="account_type" label="Account Type" rules={[{ required: true }]}>
-              <Input placeholder="Current / CC / OD" />
-            </Form.Item>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="bank-type">Account Type</Label>
+                <Input
+                  id="bank-type"
+                  placeholder="Current / CC / OD"
+                  value={formState.account_type}
+                  onChange={(e) => setFormState((s) => ({ ...s, account_type: e.target.value }))}
+                />
+              </div>
 
-            <Form.Item name="account_number" label="Account Number" rules={[{ required: true }]}>
-              <Input placeholder="Account number" />
-            </Form.Item>
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bank-no">Account Number</Label>
+                <Input
+                  id="bank-no"
+                  placeholder="Account number"
+                  value={formState.account_number}
+                  onChange={(e) => setFormState((s) => ({ ...s, account_number: e.target.value }))}
+                />
+              </div>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="ifsc" label="IFSC Code" rules={[{ required: true }]}>
-              <Input placeholder="SBIN0001234" />
-            </Form.Item>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="bank-ifsc">IFSC Code</Label>
+                <Input
+                  id="bank-ifsc"
+                  placeholder="SBIN0001234"
+                  value={formState.ifsc}
+                  onChange={(e) => setFormState((s) => ({ ...s, ifsc: e.target.value }))}
+                />
+              </div>
 
-            <Form.Item name="balance" label="Opening Balance" rules={[{ required: true }]}>
-              <Input type="number" placeholder="0" />
-            </Form.Item>
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bank-bal">Opening Balance</Label>
+                <Input
+                  id="bank-bal"
+                  type="number"
+                  placeholder="0"
+                  value={formState.balance}
+                  onChange={(e) => setFormState((s) => ({ ...s, balance: e.target.value }))}
+                />
+              </div>
+            </div>
 
-          <Form.Item name="branch" label="Branch Name">
-            <Input placeholder="Main Branch" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="bank-branch">Branch Name</Label>
+              <Input
+                id="bank-branch"
+                placeholder="Main Branch"
+                value={formState.branch}
+                onChange={(e) => setFormState((s) => ({ ...s, branch: e.target.value }))}
+              />
+            </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Register Bank Account
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Register Bank Account
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

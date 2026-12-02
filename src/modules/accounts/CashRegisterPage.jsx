@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Input, Button, Card, message } from 'antd';
-import { Wallet, ArrowDownLeft, ArrowUpRight, CheckCircle, Calculator, Save } from 'lucide-react';
+import { Wallet, ArrowDownLeft, ArrowUpRight, Calculator, Save } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/sonner';
 
 const CashRegisterPage = () => {
   const [cashRegister, setCashRegister] = useState(null);
@@ -47,8 +49,11 @@ const CashRegisterPage = () => {
     await dataService.updateCashRegister({
       denomination: denominations,
     });
-    message.success('Cash counter denomination counts updated and saved!');
+    toast.success('Cash counter denomination counts updated and saved!');
   };
+
+  const expectedBalance = cashRegister?.closing_balance || 36249;
+  const discrepancy = calculatedTotal - expectedBalance;
 
   return (
     <div className="space-y-6">
@@ -57,18 +62,13 @@ const CashRegisterPage = () => {
         subtitle="Live counter cash book balance, cash sales inflow, drawer expenses, and denomination audit."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Cash Register' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Save size={16} />}
-            onClick={handleSaveDenominations}
-            className="gradient-emerald border-0 font-bold h-10"
-          >
-            Save Drawer Audit
+          <Button onClick={handleSaveDenominations} className="gradient-emerald">
+            <Save size={16} />
+            <span>Save Drawer Audit</span>
           </Button>
         }
       />
 
-      {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <StatCard
           title="Opening Cash Balance"
@@ -95,7 +95,7 @@ const CashRegisterPage = () => {
 
         <StatCard
           title="Expected Drawer Balance"
-          value={cashRegister?.closing_balance || 36249}
+          value={expectedBalance}
           trend={5.8}
           trendLabel="Drawer total"
           icon={Wallet}
@@ -103,9 +103,8 @@ const CashRegisterPage = () => {
         />
       </div>
 
-      {/* Denomination Counter Card */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
+        <div className="lg:col-span-2 glass-card p-6 rounded-3xl space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h3 className="font-extrabold text-base text-slate-800">
@@ -132,9 +131,7 @@ const CashRegisterPage = () => {
                 className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100"
               >
                 <div className="w-36">
-                  <span className="font-bold text-xs text-slate-800">
-                    {d.note}
-                  </span>
+                  <span className="font-bold text-xs text-slate-800">{d.note}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -143,7 +140,7 @@ const CashRegisterPage = () => {
                     type="number"
                     value={denominations[d.key]}
                     onChange={(e) => handleDenomChange(d.key, e.target.value)}
-                    className="w-24 text-center font-bold"
+                    className="w-24 text-center font-bold h-9"
                   />
                 </div>
 
@@ -157,8 +154,7 @@ const CashRegisterPage = () => {
           </div>
         </div>
 
-        {/* Verification Summary */}
-        <div className="glass-card p-6 rounded-3xl border border-slate-200/80 flex flex-col justify-between">
+        <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
           <div className="space-y-4">
             <h3 className="font-extrabold text-base text-slate-800">
               Drawer Reconciliation
@@ -168,7 +164,7 @@ const CashRegisterPage = () => {
               <div className="flex justify-between">
                 <span className="text-slate-500">Book Balance:</span>
                 <span className="font-bold">
-                  {(cashRegister?.closing_balance || 36249).toLocaleString('en-IN')}
+                  {expectedBalance.toLocaleString('en-IN')}
                 </span>
               </div>
 
@@ -181,15 +177,9 @@ const CashRegisterPage = () => {
 
               <div className="flex justify-between pt-2 border-t border-brand-200 font-bold">
                 <span>Discrepancy (Diff):</span>
-                <span
-                  className={
-                    calculatedTotal - (cashRegister?.closing_balance || 36249) === 0
-                      ? 'text-emerald-500'
-                      : 'text-rose-500'
-                  }
-                >
-                  {Math.abs(calculatedTotal - (cashRegister?.closing_balance || 36249)).toLocaleString('en-IN')}
-                  {calculatedTotal - (cashRegister?.closing_balance || 36249) === 0 && ' (Exact Match!)'}
+                <span className={discrepancy === 0 ? 'text-emerald-500' : 'text-rose-500'}>
+                  {Math.abs(discrepancy).toLocaleString('en-IN')}
+                  {discrepancy === 0 && ' (Exact Match!)'}
                 </span>
               </div>
             </div>
@@ -199,12 +189,7 @@ const CashRegisterPage = () => {
             </p>
           </div>
 
-          <Button
-            type="primary"
-            block
-            onClick={handleSaveDenominations}
-            className="gradient-emerald border-0 font-bold h-11"
-          >
+          <Button onClick={handleSaveDenominations} className="w-full h-11 gradient-emerald">
             Confirm Shift Close
           </Button>
         </div>

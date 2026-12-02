@@ -1,8 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, Select, Switch, Space, Tag, message } from 'antd';
-import { Plus, Search, Edit2, Trash2, Smartphone, ShieldCheck, Filter } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Smartphone } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from '@/components/ui/sonner';
+
+const EMPTY_FORM = {
+  product_name: '',
+  model_number: '',
+  brand_id: '',
+  category_id: '',
+  purchase_rate: '',
+  sale_rate: '',
+  mrp: '',
+  current_stock: '5',
+  min_stock_alert: '3',
+  tax_rate: '18',
+  is_serial_tracked: true,
+};
 
 const ProductMasterPage = () => {
   const [products, setProducts] = useState([]);
@@ -13,7 +46,7 @@ const ProductMasterPage = () => {
   const [editingProduct, setEditingProduct] = useState(null);
   const [search, setSearch] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('ALL');
-  const [form] = Form.useForm();
+  const [formState, setFormState] = useState(EMPTY_FORM);
 
   useEffect(() => {
     loadData();
@@ -35,33 +68,61 @@ const ProductMasterPage = () => {
     }
   };
 
-  const handleSave = async (values) => {
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!formState.product_name || !formState.brand_id || !formState.category_id || !formState.sale_rate) {
+      toast.error('Please fill product name, brand, category, and selling price');
+      return;
+    }
+    const payload = {
+      ...formState,
+      brand_id: Number(formState.brand_id),
+      category_id: Number(formState.category_id),
+      purchase_rate: Number(formState.purchase_rate || 0),
+      sale_rate: Number(formState.sale_rate || 0),
+      mrp: Number(formState.mrp || formState.sale_rate || 0),
+      current_stock: Number(formState.current_stock || 0),
+      min_stock_alert: Number(formState.min_stock_alert || 3),
+      tax_rate: Number(formState.tax_rate || 18),
+    };
     try {
       if (editingProduct) {
-        await dataService.updateProduct(editingProduct.product_id, values);
-        message.success('Product updated successfully');
+        await dataService.updateProduct(editingProduct.product_id, payload);
+        toast.success('Product updated successfully');
       } else {
-        await dataService.addProduct(values);
-        message.success('New product created successfully');
+        await dataService.addProduct(payload);
+        toast.success('New product created successfully');
       }
       setModalOpen(false);
       setEditingProduct(null);
-      form.resetFields();
+      setFormState(EMPTY_FORM);
       loadData();
-    } catch (e) {
-      message.error(e.message);
+    } catch (err) {
+      toast.error(err.message);
     }
   };
 
   const handleDelete = async (id) => {
     await dataService.deleteProduct(id);
-    message.success('Product deleted');
+    toast.success('Product deleted');
     loadData();
   };
 
   const openEdit = (record) => {
     setEditingProduct(record);
-    form.setFieldsValue(record);
+    setFormState({
+      product_name: record.product_name || '',
+      model_number: record.model_number || '',
+      brand_id: String(record.brand_id || ''),
+      category_id: String(record.category_id || ''),
+      purchase_rate: String(record.purchase_rate ?? ''),
+      sale_rate: String(record.sale_rate ?? ''),
+      mrp: String(record.mrp ?? ''),
+      current_stock: String(record.current_stock ?? 0),
+      min_stock_alert: String(record.min_stock_alert ?? 3),
+      tax_rate: String(record.tax_rate ?? 18),
+      is_serial_tracked: Boolean(record.is_serial_tracked),
+    });
     setModalOpen(true);
   };
 
@@ -97,6 +158,7 @@ const ProductMasterPage = () => {
     {
       title: 'Brand & Cat',
       key: 'brand_cat',
+      sortable: false,
       render: (_, r) => {
         const brand = brands.find((b) => b.brand_id === r.brand_id)?.brand_name || 'Generic';
         const cat = categories.find((c) => c.category_id === r.category_id)?.category_name || 'Item';
@@ -114,13 +176,13 @@ const ProductMasterPage = () => {
       key: 'is_serial_tracked',
       render: (tracked) =>
         tracked ? (
-          <Tag color="lime" className="text-[10px] font-bold">
+          <Badge variant="default" className="text-[10px]">
             IMEI TRACKED
-          </Tag>
+          </Badge>
         ) : (
-          <Tag color="default" className="text-[10px]">
+          <Badge variant="secondary" className="text-[10px]">
             BATCH
-          </Tag>
+          </Badge>
         ),
     },
     {
@@ -155,31 +217,30 @@ const ProductMasterPage = () => {
       render: (stock, r) => {
         const isLow = stock <= (r.min_stock_alert || 3);
         return (
-          <span
-            className={`font-black text-xs px-2 py-0.5 rounded-full ${
-              isLow
-                ? 'bg-rose-100 text-rose-700'
-                : 'bg-emerald-100 text-emerald-700'
-            }`}
-          >
+          <Badge variant={isLow ? 'destructive' : 'success'} className="text-[11px]">
             {stock} Units
-          </span>
+          </Badge>
         );
       },
     },
     {
       title: 'Actions',
       key: 'actions',
+      sortable: false,
       render: (_, record) => (
-        <Space>
-          <Button size="small" icon={<Edit2 size={13} />} onClick={() => openEdit(record)} />
+        <div className="flex items-center gap-1.5">
+          <Button variant="outline" size="xs" onClick={() => openEdit(record)} aria-label="Edit">
+            <Edit2 size={13} />
+          </Button>
           <Button
-            size="small"
-            danger
-            icon={<Trash2 size={13} />}
+            variant="destructive"
+            size="xs"
             onClick={() => handleDelete(record.product_id)}
-          />
-        </Space>
+            aria-label="Delete"
+          >
+            <Trash2 size={13} />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -192,142 +253,215 @@ const ProductMasterPage = () => {
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Products' }]}
         extra={
           <Button
-            type="primary"
-            icon={<Plus size={16} />}
             onClick={() => {
               setEditingProduct(null);
-              form.resetFields();
-              form.setFieldsValue({
-                is_serial_tracked: true,
-                product_type: 'MOBILE',
-                tax_rate: 18,
-                current_stock: 5,
-                min_stock_alert: 3,
+              setFormState({
+                ...EMPTY_FORM,
+                brand_id: brands[0] ? String(brands[0].brand_id) : '',
+                category_id: categories[0] ? String(categories[0].category_id) : '',
               });
               setModalOpen(true);
             }}
-            className="gradient-primary border-0 font-bold h-10"
           >
-            Add New Product
+            <Plus size={16} />
+            <span>Add New Product</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
+      <div className="glass-card p-6 rounded-3xl space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
-            prefix={<Search size={16} className="text-slate-400 mr-1" />}
+            prefix={<Search size={16} className="text-slate-400" />}
             placeholder="Search product name or model number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="max-w-md rounded-xl"
+            className="max-w-md"
             allowClear
           />
 
-          <Select
-            value={selectedBrand}
-            onChange={setSelectedBrand}
-            className="w-44"
-            options={[
-              { value: 'ALL', label: 'All Brands' },
-              ...brands.map((b) => ({ value: b.brand_id, label: b.brand_name })),
-            ]}
-          />
+          <Select value={selectedBrand} onValueChange={setSelectedBrand}>
+            <SelectTrigger className="w-48">
+              <SelectValue placeholder="Filter by Brand" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Brands</SelectItem>
+              {brands.map((b) => (
+                <SelectItem key={b.brand_id} value={String(b.brand_id)}>
+                  {b.brand_name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        <Table
-          dataSource={filtered}
+        <DataTable
+          data={filtered}
           columns={columns}
           rowKey="product_id"
           loading={loading}
-          pagination={{ pageSize: 8 }}
-          className="overflow-x-auto"
+          pageSize={8}
         />
       </div>
 
-      {/* Add / Edit Product Modal */}
-      <Modal
-        title={editingProduct ? 'Edit Product' : 'Add New Smartphone / Accessory'}
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        width={650}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleSave} className="pt-2">
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="product_name" label="Product Name" rules={[{ required: true }]}>
-              <Input placeholder="e.g. iPhone 16 Pro Max" />
-            </Form.Item>
-
-            <Form.Item name="model_number" label="Model / Part Number">
-              <Input placeholder="e.g. A3294 / 256GB" />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="brand_id" label="Brand" rules={[{ required: true }]}>
-              <Select
-                placeholder="Select Brand"
-                options={brands.map((b) => ({ value: b.brand_id, label: b.brand_name }))}
-              />
-            </Form.Item>
-
-            <Form.Item name="category_id" label="Category" rules={[{ required: true }]}>
-              <Select
-                placeholder="Select Category"
-                options={categories.map((c) => ({ value: c.category_id, label: c.category_name }))}
-              />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <Form.Item name="purchase_rate" label="Purchase Cost" rules={[{ required: true }]}>
-              <Input type="number" placeholder="Cost" />
-            </Form.Item>
-
-            <Form.Item name="sale_rate" label="Selling Price" rules={[{ required: true }]}>
-              <Input type="number" placeholder="Sale Price" />
-            </Form.Item>
-
-            <Form.Item name="mrp" label="MRP" rules={[{ required: true }]}>
-              <Input type="number" placeholder="MRP" />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <Form.Item name="current_stock" label="Opening Stock">
-              <Input type="number" placeholder="Stock" />
-            </Form.Item>
-
-            <Form.Item name="min_stock_alert" label="Low Stock Warning Level">
-              <Input type="number" placeholder="3" />
-            </Form.Item>
-
-            <Form.Item name="tax_rate" label="GST Rate (%)">
-              <Input type="number" placeholder="18" />
-            </Form.Item>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-50 flex items-center justify-between mb-4">
-            <div>
-              <span className="font-bold text-xs text-slate-800 block">
-                Track by Unique IMEI / Serial Number
-              </span>
-              <span className="text-[11px] text-slate-400">
-                Mandatory for mobile phones, optional for accessories.
-              </span>
+      {/* Add / Edit Product Dialog */}
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingProduct ? 'Edit Product' : 'Add New Smartphone / Accessory'}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSave} className="space-y-4 pt-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-name">Product Name</Label>
+                <Input
+                  id="prod-name"
+                  placeholder="e.g. iPhone 16 Pro Max"
+                  value={formState.product_name}
+                  onChange={(e) => setFormState((s) => ({ ...s, product_name: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-model">Model / Part Number</Label>
+                <Input
+                  id="prod-model"
+                  placeholder="e.g. A3294 / 256GB"
+                  value={formState.model_number}
+                  onChange={(e) => setFormState((s) => ({ ...s, model_number: e.target.value }))}
+                />
+              </div>
             </div>
-            <Form.Item name="is_serial_tracked" valuePropName="checked" noStyle>
-              <Switch />
-            </Form.Item>
-          </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 font-bold gradient-primary border-0">
-            {editingProduct ? 'Save Changes' : 'Create Product Entry'}
-          </Button>
-        </Form>
-      </Modal>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Brand</Label>
+                <Select
+                  value={formState.brand_id}
+                  onValueChange={(v) => setFormState((s) => ({ ...s, brand_id: v }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Brand" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {brands.map((b) => (
+                      <SelectItem key={b.brand_id} value={String(b.brand_id)}>
+                        {b.brand_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Category</Label>
+                <Select
+                  value={formState.category_id}
+                  onValueChange={(v) => setFormState((s) => ({ ...s, category_id: v }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c.category_id} value={String(c.category_id)}>
+                        {c.category_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-cost">Purchase Cost</Label>
+                <Input
+                  id="prod-cost"
+                  type="number"
+                  placeholder="Cost"
+                  value={formState.purchase_rate}
+                  onChange={(e) => setFormState((s) => ({ ...s, purchase_rate: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-sale">Selling Price</Label>
+                <Input
+                  id="prod-sale"
+                  type="number"
+                  placeholder="Sale Price"
+                  value={formState.sale_rate}
+                  onChange={(e) => setFormState((s) => ({ ...s, sale_rate: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-mrp">MRP</Label>
+                <Input
+                  id="prod-mrp"
+                  type="number"
+                  placeholder="MRP"
+                  value={formState.mrp}
+                  onChange={(e) => setFormState((s) => ({ ...s, mrp: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-stock">Opening Stock</Label>
+                <Input
+                  id="prod-stock"
+                  type="number"
+                  placeholder="Stock"
+                  value={formState.current_stock}
+                  onChange={(e) => setFormState((s) => ({ ...s, current_stock: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-alert">Low Stock Warning</Label>
+                <Input
+                  id="prod-alert"
+                  type="number"
+                  placeholder="3"
+                  value={formState.min_stock_alert}
+                  onChange={(e) => setFormState((s) => ({ ...s, min_stock_alert: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-tax">GST Rate (%)</Label>
+                <Input
+                  id="prod-tax"
+                  type="number"
+                  placeholder="18"
+                  value={formState.tax_rate}
+                  onChange={(e) => setFormState((s) => ({ ...s, tax_rate: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+              <div>
+                <span className="font-bold text-xs text-slate-800 block">
+                  Track by Unique IMEI / Serial Number
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  Mandatory for mobile phones, optional for accessories.
+                </span>
+              </div>
+              <Switch
+                checked={formState.is_serial_tracked}
+                onCheckedChange={(checked) =>
+                  setFormState((s) => ({ ...s, is_serial_tracked: checked }))
+                }
+              />
+            </div>
+
+            <Button type="submit" className="w-full h-10 font-bold">
+              {editingProduct ? 'Save Changes' : 'Create Product Entry'}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

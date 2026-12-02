@@ -4,6 +4,27 @@
 
 @layer base {
   :root {
+    --background: 84 33% 97%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 84 85% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 84 78% 95%;
+    --secondary-foreground: 85 78% 27%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 84 80% 94%;
+    --accent-foreground: 85 78% 27%;
+    --destructive: 347 77% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 92 24% 89%;
+    --input: 214 32% 88%;
+    --ring: 84 85% 35%;
+    --radius: 0.75rem;
+
     --brand-primary: #65a30d;
     --brand-accent: #84cc16;
     --brand-text: #4d7c0f;
@@ -11,6 +32,10 @@
     --brand-tint: #ecfccb;
     --brand-border: #d9f99d;
     --brand-rgb: 101, 163, 13;
+  }
+
+  * {
+    border-color: hsl(var(--border));
   }
 
   body {
@@ -87,14 +112,6 @@
 
 .gradient-cyan {
   background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
-}
-
-/* Ant Design Table & Button Polish */
-.ant-table-wrapper .ant-table-thead > tr > th {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 700;
 }
 
 /* Print Invoice Styles */

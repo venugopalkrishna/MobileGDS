@@ -1,15 +1,37 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, Select, DatePicker, message, Space } from 'antd';
-import { Plus, Search, ClipboardList, CheckCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from '@/components/ui/sonner';
 
 const SalesOrdersPage = () => {
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [customerId, setCustomerId] = useState('');
+  const [itemDescription, setItemDescription] = useState('');
+  const [totalAmount, setTotalAmount] = useState('');
+  const [advancePaid, setAdvancePaid] = useState('');
+  const [expectedDelivery, setExpectedDelivery] = useState('2026-03-10');
 
   useEffect(() => {
     loadData();
@@ -22,23 +44,33 @@ const SalesOrdersPage = () => {
     ]);
     setOrders(ord || []);
     setCustomers(cust || []);
+    if (cust?.length > 0 && !customerId) {
+      setCustomerId(String(cust[0].customer_id));
+    }
   };
 
-  const handleCreateOrder = async (values) => {
-    const cust = customers.find((c) => c.customer_id === values.customer_id);
+  const handleCreateOrder = async (e) => {
+    e.preventDefault();
+    if (!customerId || !itemDescription || !totalAmount) {
+      toast.error('Please fill customer, device description, and expected price');
+      return;
+    }
+    const cust = customers.find((c) => String(c.customer_id) === String(customerId));
     const newOrd = await dataService.addSalesOrder({
-      customer_id: values.customer_id,
+      customer_id: Number(customerId),
       customer_name: cust?.name || 'Customer',
-      expected_delivery: values.expected_delivery ? values.expected_delivery.format('YYYY-MM-DD') : '2026-03-10',
-      total_amount: Number(values.total_amount),
-      advance_paid: Number(values.advance_paid || 0),
-      balance_due: Number(values.total_amount) - Number(values.advance_paid || 0),
-      items: [{ product_name: values.item_description, quantity: 1, rate: Number(values.total_amount) }],
+      expected_delivery: expectedDelivery || '2026-03-10',
+      total_amount: Number(totalAmount),
+      advance_paid: Number(advancePaid || 0),
+      balance_due: Number(totalAmount) - Number(advancePaid || 0),
+      items: [{ product_name: itemDescription, quantity: 1, rate: Number(totalAmount) }],
     });
     setOrders((prev) => [newOrd, ...prev]);
     setModalOpen(false);
-    form.resetFields();
-    message.success('Sales order & preorder booking created!');
+    setItemDescription('');
+    setTotalAmount('');
+    setAdvancePaid('');
+    toast.success('Sales order & preorder booking created!');
   };
 
   const columns = [
@@ -114,59 +146,89 @@ const SalesOrdersPage = () => {
         subtitle="Manage customer preorder bookings, upcoming phone launches, and advance receipts."
         breadcrumbs={[{ title: 'Sales', path: '/sale/invoices' }, { title: 'Orders & Bookings' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            Create Booking Order
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} />
+            <span>Create Booking Order</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={orders} columns={columns} rowKey="order_id" pagination={{ pageSize: 8 }} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={orders} columns={columns} rowKey="order_id" pageSize={8} />
       </div>
 
-      <Modal
-        title="Create Customer Preorder Booking"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleCreateOrder} className="pt-2">
-          <Form.Item name="customer_id" label="Customer" rules={[{ required: true }]}>
-            <Select
-              placeholder="Select customer"
-              options={customers.map((c) => ({ value: c.customer_id, label: `${c.name} (${c.phone})` }))}
-            />
-          </Form.Item>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create Customer Preorder Booking</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateOrder} className="space-y-4 pt-2">
+            <div className="space-y-1.5">
+              <Label>Customer</Label>
+              <Select value={customerId} onValueChange={setCustomerId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select customer" />
+                </SelectTrigger>
+                <SelectContent>
+                  {customers.map((c) => (
+                    <SelectItem key={c.customer_id} value={String(c.customer_id)}>
+                      {c.name} ({c.phone})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <Form.Item name="item_description" label="Device Model / Color / Storage" rules={[{ required: true }]}>
-            <Input placeholder="e.g. iPhone 16 Pro Max 256GB Desert Titanium" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="order-desc">Device Model / Color / Storage</Label>
+              <Input
+                id="order-desc"
+                placeholder="e.g. iPhone 16 Pro Max 256GB Desert Titanium"
+                value={itemDescription}
+                onChange={(e) => setItemDescription(e.target.value)}
+              />
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="total_amount" label="Expected Price" rules={[{ required: true }]}>
-              <Input type="number" placeholder="139900" />
-            </Form.Item>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="order-total">Expected Price</Label>
+                <Input
+                  id="order-total"
+                  type="number"
+                  placeholder="139900"
+                  value={totalAmount}
+                  onChange={(e) => setTotalAmount(e.target.value)}
+                />
+              </div>
 
-            <Form.Item name="advance_paid" label="Advance Token" rules={[{ required: true }]}>
-              <Input type="number" placeholder="25000" />
-            </Form.Item>
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="order-advance">Advance Token</Label>
+                <Input
+                  id="order-advance"
+                  type="number"
+                  placeholder="25000"
+                  value={advancePaid}
+                  onChange={(e) => setAdvancePaid(e.target.value)}
+                />
+              </div>
+            </div>
 
-          <Form.Item name="expected_delivery" label="Expected Delivery Date">
-            <DatePicker className="w-full" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="order-date">Expected Delivery Date</Label>
+              <Input
+                id="order-date"
+                type="date"
+                value={expectedDelivery}
+                onChange={(e) => setExpectedDelivery(e.target.value)}
+              />
+            </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Confirm & Save Booking
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Confirm & Save Booking
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -1,10 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ConfigProvider as AntdConfigProvider } from 'antd';
-import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider, useAppTheme } from './context/ThemeContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { Toaster } from '@/components/ui/sonner';
 
 // Layout
 import MainLayout from './components/layout/MainLayout';
@@ -70,75 +69,65 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-const ThemedApp = () => {
-  const { antdThemeConfig, muiThemeConfig } = useAppTheme();
-
-  return (
-    <AntdConfigProvider theme={antdThemeConfig}>
-      <MuiThemeProvider theme={muiThemeConfig}>
-        <CssBaseline />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <MainLayout />
-                </ProtectedRoute>
-              }
-            >
-              {/* Dashboard */}
-              <Route index element={<DashboardPage />} />
-
-              {/* Sale Module */}
-              <Route path="sale/pos" element={<PosBillingPage />} />
-              <Route path="sale/invoices" element={<SalesInvoicesPage />} />
-              <Route path="sale/orders" element={<SalesOrdersPage />} />
-              <Route path="sale/returns" element={<SalesReturnsPage />} />
-              <Route path="sale/customer-history" element={<CustomerHistoryPage />} />
-
-              {/* Master Module */}
-              <Route path="master/products" element={<ProductMasterPage />} />
-              <Route path="master/categories" element={<CategoryMasterPage />} />
-              <Route path="master/brands" element={<BrandMasterPage />} />
-              <Route path="master/customers" element={<CustomerMasterPage />} />
-              <Route path="master/suppliers" element={<SupplierMasterPage />} />
-              <Route path="master/settings" element={<SettingsMasterPage />} />
-
-              {/* Inventory Module */}
-              <Route path="inventory/stock" element={<StockOverviewPage />} />
-              <Route path="inventory/imei-tracker" element={<ImeiTrackingPage />} />
-              <Route path="inventory/adjustments" element={<StockAdjustmentPage />} />
-              <Route path="inventory/low-stock" element={<LowStockAlertPage />} />
-
-              {/* Accounts Register Module */}
-              <Route path="accounts/cash-register" element={<CashRegisterPage />} />
-              <Route path="accounts/bank-register" element={<BankRegisterPage />} />
-              <Route path="accounts/day-book" element={<DayBookPage />} />
-              <Route path="accounts/vouchers" element={<VouchersPage />} />
-              <Route path="accounts/expenses" element={<ExpensesPage />} />
-              <Route path="accounts/ledgers" element={<LedgersPage />} />
-
-              {/* Consolidated Registers Hub */}
-              <Route path="registers" element={<RegistersHubPage />} />
-
-              {/* Catch-all redirect */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </MuiThemeProvider>
-    </AntdConfigProvider>
-  );
-};
-
 export default function App() {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <ThemedApp />
+        <TooltipProvider delayDuration={200}>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+
+              <Route
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <MainLayout />
+                  </ProtectedRoute>
+                }
+              >
+                {/* Dashboard */}
+                <Route index element={<DashboardPage />} />
+
+                {/* Sale Module */}
+                <Route path="sale/pos" element={<PosBillingPage />} />
+                <Route path="sale/invoices" element={<SalesInvoicesPage />} />
+                <Route path="sale/orders" element={<SalesOrdersPage />} />
+                <Route path="sale/returns" element={<SalesReturnsPage />} />
+                <Route path="sale/customer-history" element={<CustomerHistoryPage />} />
+
+                {/* Master Module */}
+                <Route path="master/products" element={<ProductMasterPage />} />
+                <Route path="master/categories" element={<CategoryMasterPage />} />
+                <Route path="master/brands" element={<BrandMasterPage />} />
+                <Route path="master/customers" element={<CustomerMasterPage />} />
+                <Route path="master/suppliers" element={<SupplierMasterPage />} />
+                <Route path="master/settings" element={<SettingsMasterPage />} />
+
+                {/* Inventory Module */}
+                <Route path="inventory/stock" element={<StockOverviewPage />} />
+                <Route path="inventory/imei-tracker" element={<ImeiTrackingPage />} />
+                <Route path="inventory/adjustments" element={<StockAdjustmentPage />} />
+                <Route path="inventory/low-stock" element={<LowStockAlertPage />} />
+
+                {/* Accounts Register Module */}
+                <Route path="accounts/cash-register" element={<CashRegisterPage />} />
+                <Route path="accounts/bank-register" element={<BankRegisterPage />} />
+                <Route path="accounts/day-book" element={<DayBookPage />} />
+                <Route path="accounts/vouchers" element={<VouchersPage />} />
+                <Route path="accounts/expenses" element={<ExpensesPage />} />
+                <Route path="accounts/ledgers" element={<LedgersPage />} />
+
+                {/* Consolidated Registers Hub */}
+                <Route path="registers" element={<RegistersHubPage />} />
+
+                {/* Catch-all redirect */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+          <Toaster position="top-right" richColors closeButton />
+        </TooltipProvider>
       </ThemeProvider>
     </AuthProvider>
   );

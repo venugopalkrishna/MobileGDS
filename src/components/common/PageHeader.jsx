@@ -1,7 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Breadcrumb } from 'antd';
 import { Link } from 'react-router-dom';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 
 const PageHeader = ({
   title,
@@ -18,15 +25,29 @@ const PageHeader = ({
     >
       <div>
         {breadcrumbs.length > 0 && (
-          <Breadcrumb
-            className="mb-1.5 text-xs text-slate-500"
-            items={[
-              { title: <Link to="/">Home</Link> },
-              ...breadcrumbs.map((b) => ({
-                title: b.path ? <Link to={b.path}>{b.title}</Link> : b.title,
-              })),
-            ]}
-          />
+          <Breadcrumb className="mb-1.5">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to="/">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              {breadcrumbs.map((b, idx) => (
+                <React.Fragment key={idx}>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    {b.path && idx < breadcrumbs.length - 1 ? (
+                      <BreadcrumbLink asChild>
+                        <Link to={b.path}>{b.title}</Link>
+                      </BreadcrumbLink>
+                    ) : (
+                      <BreadcrumbPage>{b.title}</BreadcrumbPage>
+                    )}
+                  </BreadcrumbItem>
+                </React.Fragment>
+              ))}
+            </BreadcrumbList>
+          </Breadcrumb>
         )}
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
           {title}

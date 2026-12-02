@@ -1,25 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  TrendingUp,
-  DollarSign,
   ShoppingCart,
-  Boxes,
   AlertTriangle,
   Smartphone,
   ArrowRight,
-  Plus,
-  Receipt,
   Search,
   Wallet,
-  Clock,
 } from 'lucide-react';
-import { Button, Tag, Progress, Table } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import StatCard from '../../components/common/StatCard';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
 import { useAppTheme } from '../../context/ThemeContext';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { DataTable } from '@/components/ui/data-table';
 import {
   AreaChart,
   Area,
@@ -44,9 +41,9 @@ const SALES_TREND_DATA = [
 ];
 
 const BRAND_SHARE_DATA = [
-  { name: 'Apple', value: 48, color: '#6366f1' },
-  { name: 'Samsung', value: 34, color: '#3b82f6' },
-  { name: 'OnePlus', value: 18, color: '#ec4899' },
+  { name: 'Apple', value: 48, color: '#65a30d' },
+  { name: 'Samsung', value: 34, color: '#0ea5e9' },
+  { name: 'OnePlus', value: 18, color: '#10b981' },
 ];
 
 const DashboardPage = () => {
@@ -84,7 +81,6 @@ const DashboardPage = () => {
   const inStockDevices = imeis.filter((i) => i.status === 'IN_STOCK').length;
   const lowStockCount = products.filter((p) => p.current_stock <= (p.min_stock_alert || 3)).length;
 
-  // Dynamic Sales Trend based on live database invoices
   const salesTrendData = React.useMemo(() => {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const map = {};
@@ -104,7 +100,6 @@ const DashboardPage = () => {
     return SALES_TREND_DATA;
   }, [invoices]);
 
-  // Dynamic Brand Share based on live database products & stock
   const brandShareData = React.useMemo(() => {
     if (products && products.length > 0) {
       const brandCounts = {};
@@ -121,7 +116,7 @@ const DashboardPage = () => {
       }));
     }
     return BRAND_SHARE_DATA;
-  }, [products]);
+  }, [products, activeColor.primary]);
 
   const invoiceColumns = [
     {
@@ -158,9 +153,9 @@ const DashboardPage = () => {
       dataIndex: 'payment_mode',
       key: 'payment_mode',
       render: (mode) => (
-        <Tag color="lime" className="text-[10px] font-semibold rounded-md">
+        <Badge variant="default" className="text-[10px] rounded-md">
           {mode}
-        </Tag>
+        </Badge>
       ),
     },
     {
@@ -180,9 +175,7 @@ const DashboardPage = () => {
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               Store Command Dashboard
             </h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-brand-50 text-brand-700 border border-brand-200">
-              Live Terminal
-            </span>
+            <Badge variant="default">Live Terminal</Badge>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Real-time sales performance, stock balances, IMEI registry, and cash book metrics.
@@ -191,22 +184,21 @@ const DashboardPage = () => {
 
         <div className="flex items-center gap-3">
           <Button
-            type="primary"
-            size="large"
-            icon={<ShoppingCart size={18} />}
+            size="lg"
             onClick={() => navigate('/sale/pos')}
-            className="gradient-primary border-0 font-bold shadow-md flex items-center gap-2 h-11"
+            className="shadow-md"
           >
-            Launch POS Counter
+            <ShoppingCart size={18} />
+            <span>Launch POS Counter</span>
           </Button>
 
           <Button
-            size="large"
-            icon={<Search size={16} />}
+            variant="outline"
+            size="lg"
             onClick={() => navigate('/inventory/imei-tracker')}
-            className="font-semibold text-xs h-11"
           >
-            IMEI Lookup
+            <Search size={16} />
+            <span>IMEI Lookup</span>
           </Button>
         </div>
       </div>
@@ -257,7 +249,6 @@ const DashboardPage = () => {
 
       {/* Charts Section: Sales Analytics + Brand Share */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Weekly Revenue Curve */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -271,9 +262,9 @@ const DashboardPage = () => {
               </h3>
               <p className="text-xs text-slate-400">Daily billed turnover across all payment modes</p>
             </div>
-            <span className="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-1 rounded-lg">
+            <Badge variant="default" className="rounded-lg px-2.5 py-1">
               This Week
-            </span>
+            </Badge>
           </div>
 
           <div className="h-64 w-full">
@@ -314,7 +305,6 @@ const DashboardPage = () => {
           </div>
         </motion.div>
 
-        {/* Brand Volume Share Donut */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -361,9 +351,8 @@ const DashboardPage = () => {
         </motion.div>
       </div>
 
-      {/* Bottom Grid: Recent Invoices + Top Selling Phones */}
+      {/* Bottom Grid: Recent Invoices + Inventory Watchlist */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Invoices Table */}
         <div className="lg:col-span-2 glass-card p-6 rounded-3xl">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -373,26 +362,24 @@ const DashboardPage = () => {
               <p className="text-xs text-slate-400">Latest completed customer checkout receipts</p>
             </div>
             <Button
-              type="link"
+              variant="link"
               onClick={() => navigate('/sale/invoices')}
-              className="font-bold text-xs flex items-center gap-1 text-brand-700 p-0"
+              className="text-xs"
             >
               <span>View All</span>
               <ArrowRight size={14} />
             </Button>
           </div>
 
-          <Table
-            dataSource={invoices.slice(0, 5)}
+          <DataTable
+            data={invoices.slice(0, 5)}
             columns={invoiceColumns}
             rowKey="invoice_id"
-            pagination={false}
-            size="small"
-            className="overflow-x-auto"
+            loading={loading}
+            compact
           />
         </div>
 
-        {/* Top Models & Inventory Alert Tracker */}
         <div className="glass-card p-6 rounded-3xl flex flex-col justify-between">
           <div>
             <h3 className="font-extrabold text-base text-slate-800">
@@ -406,7 +393,7 @@ const DashboardPage = () => {
                 const isLow = p.current_stock <= (p.min_stock_alert || 3);
 
                 return (
-                  <div key={p.product_id} className="space-y-1">
+                  <div key={p.product_id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-800 truncate max-w-[170px]">
                         {p.product_name}
@@ -420,10 +407,10 @@ const DashboardPage = () => {
                       </span>
                     </div>
                     <Progress
-                      percent={percent}
-                      status={isLow ? 'exception' : 'normal'}
-                      showInfo={false}
-                      strokeColor={isLow ? '#f43f5e' : activeColor.primary}
+                      value={percent}
+                      indicatorStyle={{
+                        backgroundColor: isLow ? '#f43f5e' : activeColor.primary,
+                      }}
                     />
                   </div>
                 );
@@ -432,9 +419,9 @@ const DashboardPage = () => {
           </div>
 
           <Button
-            block
+            variant="secondary"
             onClick={() => navigate('/registers')}
-            className="mt-6 font-bold text-xs h-10 border-brand-200 text-brand-700 hover:bg-brand-50"
+            className="mt-6 w-full"
           >
             Open All Registers Hub (11-in-1)
           </Button>

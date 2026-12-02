@@ -1,10 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Select, Drawer, Tag, Modal, Space } from 'antd';
-import { Search, Eye, Printer, Plus, Download, FileText, ShoppingCart } from 'lucide-react';
+import { Search, Eye, Printer, ShoppingCart } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 
 const SalesInvoicesPage = () => {
   const [invoices, setInvoices] = useState([]);
@@ -72,7 +81,7 @@ const SalesInvoicesPage = () => {
       title: 'Payment Mode',
       dataIndex: 'payment_mode',
       key: 'payment_mode',
-      render: (mode) => <Tag color="blue">{mode}</Tag>,
+      render: (mode) => <Badge variant="default">{mode}</Badge>,
     },
     {
       title: 'Net Amount',
@@ -93,28 +102,33 @@ const SalesInvoicesPage = () => {
     {
       title: 'Actions',
       key: 'actions',
+      sortable: false,
       render: (_, record) => (
-        <Space>
+        <div className="flex items-center gap-1.5">
           <Button
-            size="small"
-            icon={<Eye size={13} />}
+            variant="outline"
+            size="xs"
             onClick={() => {
               setSelectedInvoice(record);
               setDrawerOpen(true);
             }}
           >
-            View
+            <Eye size={13} />
+            <span>View</span>
           </Button>
           <Button
-            size="small"
-            icon={<Printer size={13} />}
+            variant="outline"
+            size="xs"
             onClick={() => {
               setSelectedInvoice(record);
               setDrawerOpen(true);
               setTimeout(() => window.print(), 300);
             }}
-          />
-        </Space>
+            aria-label="Print invoice"
+          >
+            <Printer size={13} />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -126,134 +140,123 @@ const SalesInvoicesPage = () => {
         subtitle="Complete chronological billing registry with line items and customer records."
         breadcrumbs={[{ title: 'Sales', path: '/sale/invoices' }, { title: 'Invoices' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<ShoppingCart size={16} />}
-            onClick={() => navigate('/sale/pos')}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            New POS Checkout
+          <Button onClick={() => navigate('/sale/pos')}>
+            <ShoppingCart size={16} />
+            <span>New POS Checkout</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
-        {/* Search & Filter Header */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-between">
+      <div className="glass-card p-6 rounded-3xl space-y-4">
+        <div className="flex flex-col sm:flex-row gap-3 justify-between items-center">
           <Input
-            prefix={<Search size={16} className="text-slate-400 mr-1" />}
+            prefix={<Search size={16} className="text-slate-400" />}
             placeholder="Search invoice number, customer name or phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="max-w-md rounded-xl"
+            className="max-w-md"
             allowClear
           />
 
-          <div className="text-xs text-slate-400 flex items-center gap-2">
+          <div className="text-xs text-slate-500 font-semibold flex items-center gap-2">
             <span>Total Invoices: {filtered.length}</span>
           </div>
         </div>
 
-        <Table
-          dataSource={filtered}
+        <DataTable
+          data={filtered}
           columns={columns}
           rowKey="invoice_id"
           loading={loading}
-          pagination={{ pageSize: 8 }}
-          className="overflow-x-auto"
+          pageSize={8}
         />
       </div>
 
-      {/* Invoice Details Drawer */}
-      <Drawer
-        title={`Invoice Details: ${selectedInvoice?.invoice_no}`}
-        placement="right"
-        width={500}
-        onClose={() => setDrawerOpen(false)}
-        open={drawerOpen}
-        extra={
-          <Button icon={<Printer size={14} />} onClick={() => window.print()}>
-            Print
-          </Button>
-        }
-      >
-        {selectedInvoice && (
-          <div className="space-y-4 text-xs text-slate-700">
-            <div className="p-4 rounded-xl bg-slate-50 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Invoice Number:</span>
-                <span className="font-bold text-slate-900">
-                  {selectedInvoice.invoice_no}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Date:</span>
-                <span>{selectedInvoice.invoice_date}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Customer:</span>
-                <span className="font-semibold">{selectedInvoice.customer_name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Phone:</span>
-                <span>{selectedInvoice.customer_phone}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Payment Mode:</span>
-                <Tag color="blue">{selectedInvoice.payment_mode}</Tag>
-              </div>
-            </div>
+      {/* Invoice Details Sheet */}
+      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <SheetContent>
+          <SheetHeader className="flex flex-row items-center justify-between space-y-0">
+            <SheetTitle>Invoice: {selectedInvoice?.invoice_no}</SheetTitle>
+            <Button variant="outline" size="xs" onClick={() => window.print()}>
+              <Printer size={14} />
+              <span>Print</span>
+            </Button>
+          </SheetHeader>
 
-            <div>
-              <h4 className="font-bold text-sm text-slate-900 mb-2">
-                Purchased Items
-              </h4>
-              <div className="space-y-2">
-                {selectedInvoice.items?.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl border border-slate-200 flex justify-between items-center"
-                  >
-                    <div>
-                      <p className="font-bold text-slate-800">
-                        {item.product_name}
-                      </p>
-                      {item.imei1 && (
-                        <p className="text-[11px] text-brand-600 font-mono">IMEI: {item.imei1}</p>
-                      )}
-                      <p className="text-[10px] text-slate-400">Qty: {item.quantity}</p>
-                    </div>
-                    <span className="font-bold text-slate-900">
-                      {Number(item.total_amount).toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-brand-50/70 border border-brand-200 space-y-1.5">
-              <div className="flex justify-between">
-                <span>Subtotal:</span>
-                <span>{Number(selectedInvoice.sub_total).toLocaleString('en-IN')}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Tax (GST 18%):</span>
-                <span>{Number(selectedInvoice.tax_amount).toLocaleString('en-IN')}</span>
-              </div>
-              {selectedInvoice.discount_amount > 0 && (
-                <div className="flex justify-between text-rose-500">
-                  <span>Discount:</span>
-                  <span>-{Number(selectedInvoice.discount_amount).toLocaleString('en-IN')}</span>
+          {selectedInvoice && (
+            <div className="space-y-4 pt-4 text-xs text-slate-700">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Customer Name:</span>
+                  <span className="font-bold text-slate-900">
+                    {selectedInvoice.customer_name}
+                  </span>
                 </div>
-              )}
-              <div className="flex justify-between font-extrabold text-sm text-brand-700 pt-2 border-t border-brand-200">
-                <span>Grand Total:</span>
-                <span>{Number(selectedInvoice.net_amount).toLocaleString('en-IN')}</span>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Phone:</span>
+                  <span>{selectedInvoice.customer_phone}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Date:</span>
+                  <span>{selectedInvoice.invoice_date}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-500">Payment Mode:</span>
+                  <Badge variant="default">{selectedInvoice.payment_mode}</Badge>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-bold text-sm text-slate-900 mb-2">
+                  Purchased Items
+                </h4>
+                <div className="space-y-2">
+                  {selectedInvoice.items?.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl border border-slate-200 flex justify-between items-center"
+                    >
+                      <div>
+                        <p className="font-bold text-slate-800">
+                          {item.product_name}
+                        </p>
+                        {item.imei1 && (
+                          <p className="text-[11px] text-brand-600 font-mono">IMEI: {item.imei1}</p>
+                        )}
+                        <p className="text-[10px] text-slate-400">Qty: {item.quantity}</p>
+                      </div>
+                      <span className="font-bold text-slate-900">
+                        {Number(item.total_amount).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-brand-50/70 border border-brand-200 space-y-1.5">
+                <div className="flex justify-between">
+                  <span>Subtotal:</span>
+                  <span>{Number(selectedInvoice.sub_total).toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Tax (GST 18%):</span>
+                  <span>{Number(selectedInvoice.tax_amount).toLocaleString('en-IN')}</span>
+                </div>
+                {selectedInvoice.discount_amount > 0 && (
+                  <div className="flex justify-between text-rose-500">
+                    <span>Discount:</span>
+                    <span>-{Number(selectedInvoice.discount_amount).toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-extrabold text-sm text-brand-700 pt-2 border-t border-brand-200">
+                  <span>Grand Total:</span>
+                  <span>{Number(selectedInvoice.net_amount).toLocaleString('en-IN')}</span>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </Drawer>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };

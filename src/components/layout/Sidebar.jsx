@@ -28,7 +28,8 @@ import {
   DollarSign,
   Settings,
 } from 'lucide-react';
-import { Badge, Tooltip } from 'antd';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV_SECTIONS = [
@@ -283,8 +284,9 @@ const Sidebar = ({ collapsed }) => {
               );
 
               return collapsed ? (
-                <Tooltip key={item.path} title={item.label} placement="right">
-                  {content}
+                <Tooltip key={item.path}>
+                  <TooltipTrigger asChild>{content}</TooltipTrigger>
+                  <TooltipContent side="right">{item.label}</TooltipContent>
                 </Tooltip>
               ) : (
                 <React.Fragment key={item.path}>{content}</React.Fragment>
@@ -297,9 +299,11 @@ const Sidebar = ({ collapsed }) => {
       {/* Footer User Info */}
       <div className="p-3 border-t border-slate-100 bg-brand-50/40">
         <div className="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/70 shadow-xs">
-          <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 flex items-center justify-center font-bold text-xs uppercase shrink-0">
-            {user?.username ? user.username.charAt(0) : 'A'}
-          </div>
+          <Avatar className="w-8 h-8 rounded-lg border border-brand-200 shrink-0">
+            <AvatarFallback className="rounded-lg bg-brand-50 text-brand-700 font-bold text-xs uppercase">
+              {user?.username ? user.username.charAt(0) : 'A'}
+            </AvatarFallback>
+          </Avatar>
           {!collapsed && (
             <div className="overflow-hidden">
               <p className="text-xs font-bold text-slate-800 truncate leading-tight">

@@ -1,13 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, message } from 'antd';
-import { Plus, Search, Truck } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from '@/components/ui/sonner';
 
 const SupplierMasterPage = () => {
   const [suppliers, setSuppliers] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [supplierName, setSupplierName] = useState('');
+  const [contactPerson, setContactPerson] = useState('');
+  const [phone, setPhone] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
 
   useEffect(() => {
     loadSuppliers();
@@ -18,11 +35,28 @@ const SupplierMasterPage = () => {
     setSuppliers(data || []);
   };
 
-  const handleCreate = async (values) => {
-    await dataService.addSupplier(values);
-    message.success('Supplier / Distributor created');
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    if (!supplierName || !phone || !gstin) {
+      toast.error('Please enter supplier name, phone, and GSTIN');
+      return;
+    }
+    await dataService.addSupplier({
+      supplier_name: supplierName,
+      contact_person: contactPerson,
+      phone,
+      gstin,
+      email,
+      address,
+    });
+    toast.success('Supplier / Distributor created');
     setModalOpen(false);
-    form.resetFields();
+    setSupplierName('');
+    setContactPerson('');
+    setPhone('');
+    setGstin('');
+    setEmail('');
+    setAddress('');
     loadSuppliers();
   };
 
@@ -48,7 +82,7 @@ const SupplierMasterPage = () => {
       title: 'Email',
       dataIndex: 'email',
       key: 'email',
-      render: (e) => <span className="text-xs text-slate-500">{e || '-'}</span>,
+      render: (em) => <span className="text-xs text-slate-500">{em || '-'}</span>,
     },
     {
       title: 'GSTIN',
@@ -75,60 +109,92 @@ const SupplierMasterPage = () => {
         subtitle="Wholesale vendors, authorized brand distributors, GSTIN, and payable ledgers."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Suppliers' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            Add Supplier
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} />
+            <span>Add Supplier</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={suppliers} columns={columns} rowKey="supplier_id" pagination={false} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={suppliers} columns={columns} rowKey="supplier_id" />
       </div>
 
-      <Modal
-        title="Add New Supplier / Distributor"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleCreate} className="pt-2">
-          <Form.Item name="supplier_name" label="Distributor Company Name" rules={[{ required: true }]}>
-            <Input placeholder="e.g. Apex Electronics Wholesale" />
-          </Form.Item>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add New Supplier / Distributor</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="sup-name">Distributor Company Name</Label>
+              <Input
+                id="sup-name"
+                placeholder="e.g. Apex Electronics Wholesale"
+                value={supplierName}
+                onChange={(e) => setSupplierName(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="contact_person" label="Contact Person Name">
-            <Input placeholder="Representative Name" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="sup-contact">Contact Person Name</Label>
+              <Input
+                id="sup-contact"
+                placeholder="Representative Name"
+                value={contactPerson}
+                onChange={(e) => setContactPerson(e.target.value)}
+              />
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="phone" label="Phone / Mobile" rules={[{ required: true }]}>
-              <Input placeholder="Phone number" />
-            </Form.Item>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="sup-phone">Phone / Mobile</Label>
+                <Input
+                  id="sup-phone"
+                  placeholder="Phone number"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </div>
 
-            <Form.Item name="gstin" label="Vendor GSTIN" rules={[{ required: true }]}>
-              <Input placeholder="15-digit GSTIN" />
-            </Form.Item>
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sup-gstin">Vendor GSTIN</Label>
+                <Input
+                  id="sup-gstin"
+                  placeholder="15-digit GSTIN"
+                  value={gstin}
+                  onChange={(e) => setGstin(e.target.value)}
+                />
+              </div>
+            </div>
 
-          <Form.Item name="email" label="Email Address">
-            <Input placeholder="orders@supplier.com" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="sup-email">Email Address</Label>
+              <Input
+                id="sup-email"
+                placeholder="orders@supplier.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="address" label="Warehouse / Office Address">
-            <Input.TextArea rows={2} placeholder="Office address" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="sup-address">Warehouse / Office Address</Label>
+              <Textarea
+                id="sup-address"
+                rows={2}
+                placeholder="Office address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Save Supplier
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Save Supplier
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

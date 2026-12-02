@@ -1,9 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Input, Button, Modal, Form, Select, Tag, Space, message } from 'antd';
-import { Search, ShieldCheck, Plus, CheckCircle, Smartphone, User, FileText, Calendar } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from '@/components/ui/sonner';
 
 const ImeiTrackingPage = () => {
   const [imeis, setImeis] = useState([]);
@@ -13,7 +30,17 @@ const ImeiTrackingPage = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedImeiDossier, setSelectedImeiDossier] = useState(null);
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [formState, setFormState] = useState({
+    product_id: '',
+    imei1: '',
+    imei2: '',
+    serial_no: '',
+    color: '',
+    storage: '',
+    supplier_name: '',
+    purchase_invoice_no: '',
+  });
 
   useEffect(() => {
     loadData();
@@ -28,22 +55,35 @@ const ImeiTrackingPage = () => {
     setProducts(prodList || []);
   };
 
-  const handleCreateImei = async (values) => {
-    const prod = products.find((p) => p.product_id === values.product_id);
+  const handleCreateImei = async (e) => {
+    e.preventDefault();
+    if (!formState.product_id || !formState.imei1) {
+      toast.error('Please select device model and enter primary IMEI 1');
+      return;
+    }
     await dataService.addImei({
-      product_id: values.product_id,
-      imei1: values.imei1,
-      imei2: values.imei2 || '',
-      serial_no: values.serial_no || '',
-      color: values.color || 'Default',
-      storage: values.storage || 'Standard',
-      purchase_invoice_no: values.purchase_invoice_no || 'PUR-MANUAL',
-      supplier_name: values.supplier_name || 'Wholesale Supplier',
-      warranty_expiry: values.warranty_expiry || '2027-03-01',
+      product_id: Number(formState.product_id),
+      imei1: formState.imei1,
+      imei2: formState.imei2 || '',
+      serial_no: formState.serial_no || '',
+      color: formState.color || 'Default',
+      storage: formState.storage || 'Standard',
+      purchase_invoice_no: formState.purchase_invoice_no || 'PUR-MANUAL',
+      supplier_name: formState.supplier_name || 'Wholesale Supplier',
+      warranty_expiry: '2027-03-01',
     });
-    message.success('New device IMEI registered in inventory!');
+    toast.success('New device IMEI registered in inventory!');
     setModalOpen(false);
-    form.resetFields();
+    setFormState({
+      product_id: '',
+      imei1: '',
+      imei2: '',
+      serial_no: '',
+      color: '',
+      storage: '',
+      supplier_name: '',
+      purchase_invoice_no: '',
+    });
     loadData();
   };
 
@@ -108,6 +148,7 @@ const ImeiTrackingPage = () => {
     {
       title: 'Inward Inflow',
       key: 'inflow',
+      sortable: false,
       render: (_, r) => (
         <div className="text-xs">
           <span className="text-slate-600">{r.supplier_name || 'Vendor'}</span>
@@ -118,6 +159,7 @@ const ImeiTrackingPage = () => {
     {
       title: 'Sales Linkage',
       key: 'sales_link',
+      sortable: false,
       render: (_, r) =>
         r.sale_invoice_no ? (
           <div className="text-xs">
@@ -137,13 +179,16 @@ const ImeiTrackingPage = () => {
     {
       title: 'Action',
       key: 'action',
+      sortable: false,
       render: (_, record) => (
-        <Button size="small" onClick={() => openDossier(record)}>
+        <Button variant="outline" size="xs" onClick={() => openDossier(record)}>
           Full History
         </Button>
       ),
     },
   ];
+
+  const serialTrackedProducts = products.filter((p) => p.is_serial_tracked);
 
   return (
     <div className="space-y-6">
@@ -153,171 +198,217 @@ const ImeiTrackingPage = () => {
         breadcrumbs={[{ title: 'Inventory', path: '/inventory/stock' }, { title: 'IMEI Tracker' }]}
         extra={
           <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
+            onClick={() => {
+              setFormState((s) => ({
+                ...s,
+                product_id: serialTrackedProducts[0] ? String(serialTrackedProducts[0].product_id) : '',
+              }));
+              setModalOpen(true);
+            }}
           >
-            Inward New IMEI
+            <Plus size={16} />
+            <span>Inward New IMEI</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
-        {/* Search Bar with Fast Scanner look */}
+      <div className="glass-card p-6 rounded-3xl space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
-            size="large"
-            prefix={<Search size={18} className="text-slate-400 mr-2" />}
+            prefix={<Search size={16} className="text-slate-400" />}
             placeholder="Scan or enter 15-digit IMEI, serial number, customer name, or bill no..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="max-w-xl rounded-xl"
+            className="max-w-xl"
             allowClear
           />
 
-          <Select
-            size="large"
-            value={statusFilter}
-            onChange={setStatusFilter}
-            className="w-44"
-            options={[
-              { value: 'ALL', label: 'All Statuses' },
-              { value: 'IN_STOCK', label: 'In Stock Only' },
-              { value: 'SOLD', label: 'Sold Only' },
-              { value: 'RETURNED', label: 'Returned' },
-              { value: 'DAMAGED', label: 'Damaged' },
-            ]}
-          />
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-48">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="IN_STOCK">In Stock Only</SelectItem>
+              <SelectItem value="SOLD">Sold Only</SelectItem>
+              <SelectItem value="RETURNED">Returned</SelectItem>
+              <SelectItem value="DAMAGED">Damaged</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
-        <Table dataSource={filtered} columns={columns} rowKey="imei_id" pagination={{ pageSize: 8 }} />
+        <DataTable data={filtered} columns={columns} rowKey="imei_id" pageSize={8} />
       </div>
 
-      {/* Inward Modal */}
-      <Modal
-        title="Inward New Phone / IMEI Device"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleCreateImei} className="pt-2">
-          <Form.Item name="product_id" label="Device Model" rules={[{ required: true }]}>
-            <Select
-              placeholder="Select device model"
-              options={products
-                .filter((p) => p.is_serial_tracked)
-                .map((p) => ({ value: p.product_id, label: p.product_name }))}
-            />
-          </Form.Item>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="imei1" label="Primary IMEI 1 (15 digits)" rules={[{ required: true }]}>
-              <Input placeholder="358941..." />
-            </Form.Item>
-
-            <Form.Item name="imei2" label="Secondary IMEI 2 (eSIM/Dual SIM)">
-              <Input placeholder="358942..." />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <Form.Item name="serial_no" label="Serial Number">
-              <Input placeholder="SN-..." />
-            </Form.Item>
-
-            <Form.Item name="color" label="Color">
-              <Input placeholder="Titanium Black" />
-            </Form.Item>
-
-            <Form.Item name="storage" label="Storage">
-              <Input placeholder="256GB" />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="supplier_name" label="Supplier / Vendor">
-              <Input placeholder="Distributor Name" />
-            </Form.Item>
-
-            <Form.Item name="purchase_invoice_no" label="Purchase Invoice #">
-              <Input placeholder="PUR-2026-..." />
-            </Form.Item>
-          </div>
-
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Register Inward Device
-          </Button>
-        </Form>
-      </Modal>
-
-      {/* Full IMEI Dossier Modal */}
-      <Modal
-        title="Device Lifecycle Dossier"
-        open={dossierModalOpen}
-        onCancel={() => setDossierModalOpen(false)}
-        footer={null}
-        width={550}
-        destroyOnClose
-      >
-        {selectedImeiDossier && (
-          <div className="space-y-4 pt-2 text-xs">
-            <div className="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-bold text-brand-700 uppercase">Primary IMEI</span>
-                <h3 className="text-base font-mono font-black text-slate-900">
-                  {selectedImeiDossier.imei1}
-                </h3>
-                {selectedImeiDossier.imei2 && (
-                  <p className="font-mono text-slate-500 text-[11px]">
-                    IMEI 2: {selectedImeiDossier.imei2}
-                  </p>
-                )}
-              </div>
-              <StatusTag status={selectedImeiDossier.status} />
+      {/* Inward Dialog */}
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Inward New Phone / IMEI Device</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateImei} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <Label>Device Model</Label>
+              <Select
+                value={formState.product_id}
+                onValueChange={(v) => setFormState((s) => ({ ...s, product_id: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select device model" />
+                </SelectTrigger>
+                <SelectContent>
+                  {serialTrackedProducts.map((p) => (
+                    <SelectItem key={p.product_id} value={String(p.product_id)}>
+                      {p.product_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
-            {/* Timeline View */}
-            <div className="space-y-3 relative pl-6 border-l-2 border-slate-200 ml-3">
-              {/* Event 1: Purchase */}
-              <div className="relative">
-                <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white" />
-                <h5 className="font-bold text-slate-800">Inward Received</h5>
-                <p className="text-slate-500">
-                  Received on {selectedImeiDossier.inward_date || '2026-02-10'} from {selectedImeiDossier.supplier_name} under bill {selectedImeiDossier.purchase_invoice_no}.
-                </p>
-              </div>
-
-              {/* Event 2: Sale */}
-              <div className="relative">
-                <span
-                  className={`absolute -left-[31px] top-0 w-4 h-4 rounded-full border-2 border-white ${
-                    selectedImeiDossier.sale_invoice_no ? 'bg-brand-600' : 'bg-slate-300'
-                  }`}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="imei-1">Primary IMEI 1 (15 digits)</Label>
+                <Input
+                  id="imei-1"
+                  placeholder="358941..."
+                  value={formState.imei1}
+                  onChange={(e) => setFormState((s) => ({ ...s, imei1: e.target.value }))}
                 />
-                <h5 className="font-bold text-slate-800">Customer Sale Checkout</h5>
-                {selectedImeiDossier.sale_invoice_no ? (
-                  <p className="text-slate-500">
-                    Billed to <strong>{selectedImeiDossier.customer_name}</strong> on {selectedImeiDossier.sold_date} under Invoice <strong>{selectedImeiDossier.sale_invoice_no}</strong>.
-                  </p>
-                ) : (
-                  <p className="text-slate-400 italic">Device is currently unsold and available in store display counter.</p>
-                )}
               </div>
 
-              {/* Event 3: Warranty */}
-              <div className="relative">
-                <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-brand-400 border-2 border-white" />
-                <h5 className="font-bold text-slate-800">Manufacturer Warranty</h5>
-                <p className="text-slate-500">
-                  Authorized 1-year brand replacement warranty valid until {selectedImeiDossier.warranty_expiry}.
-                </p>
+              <div className="space-y-1.5">
+                <Label htmlFor="imei-2">Secondary IMEI 2</Label>
+                <Input
+                  id="imei-2"
+                  placeholder="358942..."
+                  value={formState.imei2}
+                  onChange={(e) => setFormState((s) => ({ ...s, imei2: e.target.value }))}
+                />
               </div>
             </div>
-          </div>
-        )}
-      </Modal>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="imei-sn">Serial Number</Label>
+                <Input
+                  id="imei-sn"
+                  placeholder="SN-..."
+                  value={formState.serial_no}
+                  onChange={(e) => setFormState((s) => ({ ...s, serial_no: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="imei-color">Color</Label>
+                <Input
+                  id="imei-color"
+                  placeholder="Titanium Silver"
+                  value={formState.color}
+                  onChange={(e) => setFormState((s) => ({ ...s, color: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="imei-storage">Storage</Label>
+                <Input
+                  id="imei-storage"
+                  placeholder="256GB"
+                  value={formState.storage}
+                  onChange={(e) => setFormState((s) => ({ ...s, storage: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="imei-sup">Supplier / Vendor</Label>
+                <Input
+                  id="imei-sup"
+                  placeholder="Distributor Name"
+                  value={formState.supplier_name}
+                  onChange={(e) => setFormState((s) => ({ ...s, supplier_name: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="imei-pur">Purchase Invoice #</Label>
+                <Input
+                  id="imei-pur"
+                  placeholder="PUR-2026-..."
+                  value={formState.purchase_invoice_no}
+                  onChange={(e) => setFormState((s) => ({ ...s, purchase_invoice_no: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <Button type="submit" className="w-full h-10 font-bold">
+              Register Inward Device
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Full IMEI Dossier Dialog */}
+      <Dialog open={dossierModalOpen} onOpenChange={setDossierModalOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Device Lifecycle Dossier</DialogTitle>
+          </DialogHeader>
+          {selectedImeiDossier && (
+            <div className="space-y-4 pt-2 text-xs">
+              <div className="p-4 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-bold text-brand-700 uppercase">Primary IMEI</span>
+                  <h3 className="text-base font-mono font-black text-slate-900">
+                    {selectedImeiDossier.imei1}
+                  </h3>
+                  {selectedImeiDossier.imei2 && (
+                    <p className="font-mono text-slate-500 text-[11px]">
+                      IMEI 2: {selectedImeiDossier.imei2}
+                    </p>
+                  )}
+                </div>
+                <StatusTag status={selectedImeiDossier.status} />
+              </div>
+
+              <div className="space-y-3 relative pl-6 border-l-2 border-slate-200 ml-3">
+                <div className="relative">
+                  <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white" />
+                  <h5 className="font-bold text-slate-800">Inward Received</h5>
+                  <p className="text-slate-500">
+                    Received on {selectedImeiDossier.inward_date || '2026-02-10'} from {selectedImeiDossier.supplier_name} under bill {selectedImeiDossier.purchase_invoice_no}.
+                  </p>
+                </div>
+
+                <div className="relative">
+                  <span
+                    className={`absolute -left-[31px] top-0 w-4 h-4 rounded-full border-2 border-white ${
+                      selectedImeiDossier.sale_invoice_no ? 'bg-brand-600' : 'bg-slate-300'
+                    }`}
+                  />
+                  <h5 className="font-bold text-slate-800">Customer Sale Checkout</h5>
+                  {selectedImeiDossier.sale_invoice_no ? (
+                    <p className="text-slate-500">
+                      Billed to <strong>{selectedImeiDossier.customer_name}</strong> on {selectedImeiDossier.sold_date} under Invoice <strong>{selectedImeiDossier.sale_invoice_no}</strong>.
+                    </p>
+                  ) : (
+                    <p className="text-slate-400 italic">Device is currently unsold and available in store display counter.</p>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <span className="absolute -left-[31px] top-0 w-4 h-4 rounded-full bg-brand-400 border-2 border-white" />
+                  <h5 className="font-bold text-slate-800">Manufacturer Warranty</h5>
+                  <p className="text-slate-500">
+                    Authorized 1-year brand replacement warranty valid until {selectedImeiDossier.warranty_expiry}.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

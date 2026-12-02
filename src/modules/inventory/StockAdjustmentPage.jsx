@@ -1,14 +1,38 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, Select, message, Tag } from 'antd';
-import { RotateCcw, Plus, AlertCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from '@/components/ui/sonner';
 
 const StockAdjustmentPage = () => {
   const [adjustments, setAdjustments] = useState([]);
   const [products, setProducts] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [productName, setProductName] = useState('');
+  const [adjType, setAdjType] = useState('DEDUCT');
+  const [quantity, setQuantity] = useState('1');
+  const [costImpact, setCostImpact] = useState('');
+  const [reason, setReason] = useState('');
 
   useEffect(() => {
     loadData();
@@ -23,19 +47,28 @@ const StockAdjustmentPage = () => {
     setProducts(prods || []);
   };
 
-  const handleCreate = async (values) => {
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    if (!productName || !quantity || !reason) {
+      toast.error('Please select product, quantity, and audit reason');
+      return;
+    }
     const newAdj = await dataService.addStockAdjustment({
-      product_name: values.product_name,
-      adj_type: values.adj_type,
-      quantity: Number(values.quantity),
-      reason: values.reason,
+      product_name: productName,
+      adj_type: adjType,
+      quantity: Number(quantity),
+      reason,
       adjusted_by: 'Store Manager',
-      cost_impact: Number(values.cost_impact || 0),
+      cost_impact: Number(costImpact || 0),
     });
     setAdjustments((prev) => [newAdj, ...prev]);
     setModalOpen(false);
-    form.resetFields();
-    message.success('Stock inventory reconciled & adjusted successfully!');
+    setProductName('');
+    setAdjType('DEDUCT');
+    setQuantity('1');
+    setCostImpact('');
+    setReason('');
+    toast.success('Stock inventory reconciled & adjusted successfully!');
   };
 
   const columns = [
@@ -55,9 +88,9 @@ const StockAdjustmentPage = () => {
       dataIndex: 'adj_type',
       key: 'adj_type',
       render: (t) => (
-        <Tag color={t === 'ADD' ? 'green' : 'red'}>
+        <Badge variant={t === 'ADD' ? 'success' : 'destructive'}>
           {t === 'ADD' ? '+ STOCK INCREASE' : '- STOCK DEDUCTION'}
-        </Tag>
+        </Badge>
       ),
     },
     {
@@ -91,63 +124,97 @@ const StockAdjustmentPage = () => {
         breadcrumbs={[{ title: 'Inventory', path: '/inventory/stock' }, { title: 'Adjustments' }]}
         extra={
           <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
+            onClick={() => {
+              if (!productName && products[0]) setProductName(products[0].product_name);
+              setModalOpen(true);
+            }}
           >
-            New Stock Adjustment
+            <Plus size={16} />
+            <span>New Stock Adjustment</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={adjustments} columns={columns} rowKey="adj_id" pagination={{ pageSize: 8 }} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={adjustments} columns={columns} rowKey="adj_id" pageSize={8} />
       </div>
 
-      <Modal
-        title="Record Stock Adjustment"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleCreate} className="pt-2">
-          <Form.Item name="product_name" label="Product" rules={[{ required: true }]}>
-            <Select
-              placeholder="Select product"
-              options={products.map((p) => ({ value: p.product_name, label: p.product_name }))}
-            />
-          </Form.Item>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Record Stock Adjustment</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <Label>Product</Label>
+              <Select value={productName} onValueChange={setProductName}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select product" />
+                </SelectTrigger>
+                <SelectContent>
+                  {products.map((p) => (
+                    <SelectItem key={p.product_id} value={p.product_name}>
+                      {p.product_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="adj_type" label="Adjustment Type" rules={[{ required: true }]}>
-              <Select
-                options={[
-                  { value: 'DEDUCT', label: 'Deduct Stock (Damage/Loss)' },
-                  { value: 'ADD', label: 'Add Stock (Found/Audit Surplus)' },
-                ]}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Adjustment Type</Label>
+                <Select value={adjType} onValueChange={setAdjType}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="DEDUCT">Deduct Stock (Damage/Loss)</SelectItem>
+                    <SelectItem value="ADD">Add Stock (Found/Audit Surplus)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="adj-qty">Quantity</Label>
+                <Input
+                  id="adj-qty"
+                  type="number"
+                  placeholder="1"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="adj-cost">Financial Cost Impact</Label>
+              <Input
+                id="adj-cost"
+                type="number"
+                placeholder="Cost impact"
+                value={costImpact}
+                onChange={(e) => setCostImpact(e.target.value)}
               />
-            </Form.Item>
+            </div>
 
-            <Form.Item name="quantity" label="Quantity" rules={[{ required: true }]}>
-              <Input type="number" placeholder="1" />
-            </Form.Item>
-          </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="adj-reason">Audit Reason</Label>
+              <Textarea
+                id="adj-reason"
+                rows={2}
+                placeholder="Display demo scratch, physical count variation, etc."
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="cost_impact" label="Financial Cost Impact">
-            <Input type="number" placeholder="Cost impact" />
-          </Form.Item>
-
-          <Form.Item name="reason" label="Audit Reason" rules={[{ required: true }]}>
-            <Input.TextArea rows={2} placeholder="Display demo scratch, physical count variation, etc." />
-          </Form.Item>
-
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Submit Adjustment Note
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Submit Adjustment Note
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import { authService } from '../api/authService';
-import { message } from 'antd';
+import { toast } from '@/components/ui/sonner';
 
 const AuthContext = createContext(null);
 
@@ -18,10 +18,10 @@ export const AuthProvider = ({ children }) => {
       const result = await authService.login(username, password, secondPassword);
       setUser(result.user);
       setIsAuthenticated(true);
-      message.success(`Welcome back, ${result.user.username}! (${result.user.role})`);
+      toast.success(`Welcome back, ${result.user.username}! (${result.user.role})`);
       return result;
     } catch (err) {
-      message.error(err.message || 'Login failed');
+      toast.error(err.message || 'Login failed');
       throw err;
     }
   };
@@ -29,10 +29,10 @@ export const AuthProvider = ({ children }) => {
   const register = async (username, password, secondPassword, role) => {
     try {
       const result = await authService.register(username, password, secondPassword, role);
-      message.success('Registration successful! Please login.');
+      toast.success('Registration successful! Please login.');
       return result;
     } catch (err) {
-      message.error(err.message || 'Registration failed');
+      toast.error(err.message || 'Registration failed');
       throw err;
     }
   };
@@ -41,11 +41,11 @@ export const AuthProvider = ({ children }) => {
     await authService.logout();
     setUser(null);
     setIsAuthenticated(false);
-    message.info('You have logged out');
+    toast.info('You have logged out');
   };
 
   const toggleDataSource = () => {
-    message.info('Running in standalone Local Storage mode (no backend API).');
+    toast.info('Running in standalone Local Storage mode (no backend API).');
   };
 
   return (

@@ -3,25 +3,33 @@ import { motion } from 'framer-motion';
 import {
   Search,
   ShoppingCart,
-  Trash2,
   Plus,
   Minus,
   CheckCircle,
   Printer,
-  CreditCard,
-  QrCode,
-  DollarSign,
-  User,
   Smartphone,
   ShieldCheck,
-  Tag,
-  Sparkles,
-  ArrowRight,
-  RotateCcw,
 } from 'lucide-react';
-import { Input, Button, Select, Modal, message } from 'antd';
 import { dataService } from '../../api/dataService';
 import confetti from 'canvas-confetti';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from '@/components/ui/sonner';
 
 const PosBillingPage = () => {
   const [products, setProducts] = useState([]);
@@ -33,16 +41,16 @@ const PosBillingPage = () => {
 
   // Cart State
   const [cart, setCart] = useState([]);
-  const [selectedCustomerId, setSelectedCustomerId] = useState(4); // Default: Walk-in
+  const [selectedCustomerId, setSelectedCustomerId] = useState('4');
   const [paymentMode, setPaymentMode] = useState('UPI');
   const [discountAmount, setDiscountAmount] = useState(0);
 
-  // Quick Customer Modal
+  // Quick Customer Dialog
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [newCustomerName, setNewCustomerName] = useState('');
   const [newCustomerPhone, setNewCustomerPhone] = useState('');
 
-  // Checkout Success Modal
+  // Checkout Success Dialog
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
   const [completedInvoice, setCompletedInvoice] = useState(null);
 
@@ -62,14 +70,13 @@ const PosBillingPage = () => {
       setCategories(cats || []);
       setCustomers(custs || []);
       const walkIn = (custs || []).find((c) => c.is_walk_in) || custs?.[0];
-      if (walkIn) setSelectedCustomerId(walkIn.customer_id);
+      if (walkIn) setSelectedCustomerId(String(walkIn.customer_id));
       setAvailableImeis((imeis || []).filter((i) => i.status === 'IN_STOCK'));
     } catch (e) {
       console.error(e);
     }
   };
 
-  // Filtered Products
   const filteredProducts = products.filter((p) => {
     const matchCat =
       selectedCategory === 'ALL' || String(p.category_id) === String(selectedCategory);
@@ -79,10 +86,9 @@ const PosBillingPage = () => {
     return matchCat && matchSearch;
   });
 
-  // Add product to cart
   const addToCart = (product) => {
     if (product.current_stock <= 0) {
-      message.warning(`${product.product_name} is currently out of stock!`);
+      toast.warning(`${product.product_name} is currently out of stock!`);
       return;
     }
 
@@ -90,7 +96,7 @@ const PosBillingPage = () => {
       const existing = prev.find((item) => item.product_id === product.product_id);
       if (existing) {
         if (existing.quantity >= product.current_stock) {
-          message.warning(`Maximum available stock reached (${product.current_stock})`);
+          toast.warning(`Maximum available stock reached (${product.current_stock})`);
           return prev;
         }
         return prev.map((item) =>
@@ -100,7 +106,6 @@ const PosBillingPage = () => {
         );
       }
 
-      // Check if product has IMEIs available
       const imeiForProduct = availableImeis.find((i) => i.product_id === product.product_id);
 
       return [
@@ -142,19 +147,14 @@ const PosBillingPage = () => {
     );
   };
 
-  const removeFromCart = (productId) => {
-    setCart((prev) => prev.filter((item) => item.product_id !== productId));
-  };
-
-  // Totals Calculation
   const subTotal = cart.reduce((sum, item) => sum + item.sale_rate * item.quantity, 0);
   const taxAmount = (subTotal * 0.18) / 1.18;
   const netAmount = Math.max(0, subTotal - Number(discountAmount || 0));
 
-  // Quick Customer Add
-  const handleAddQuickCustomer = async () => {
+  const handleAddQuickCustomer = async (e) => {
+    e.preventDefault();
     if (!newCustomerName || !newCustomerPhone) {
-      message.error('Please enter customer name and phone');
+      toast.error('Please enter customer name and phone');
       return;
     }
     const newCust = await dataService.addCustomer({
@@ -165,27 +165,28 @@ const PosBillingPage = () => {
       credit_limit: 0,
     });
     setCustomers((prev) => [...prev, newCust]);
-    setSelectedCustomerId(newCust.customer_id);
+    setSelectedCustomerId(String(newCust.customer_id));
     setCustomerModalOpen(false);
     setNewCustomerName('');
     setNewCustomerPhone('');
-    message.success('Customer registered & selected!');
+    toast.success('Customer registered & selected!');
   };
 
-  // Complete Checkout
   const handleCheckout = async () => {
     if (cart.length === 0) {
-      message.error('Please add items to cart before checkout');
+      toast.error('Please add items to cart before checkout');
       return;
     }
 
-    const customer = customers.find((c) => c.customer_id === selectedCustomerId) || {
+    const customer = customers.find(
+      (c) => String(c.customer_id) === String(selectedCustomerId)
+    ) || {
       name: 'Walk-in Retail Customer',
       phone: '9000000000',
     };
 
     const invoicePayload = {
-      customer_id: selectedCustomerId,
+      customer_id: Number(selectedCustomerId) || 4,
       customer_name: customer.name,
       customer_phone: customer.phone,
       sub_total: subTotal,
@@ -211,17 +212,16 @@ const PosBillingPage = () => {
       setCart([]);
       setDiscountAmount(0);
 
-      // Trigger Confetti!
       confetti({
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 },
       });
 
-      message.success('Invoice generated & posted successfully!');
+      toast.success('Invoice generated & posted successfully!');
       loadPosData();
     } catch (e) {
-      message.error('Checkout failed: ' + e.message);
+      toast.error('Checkout failed: ' + e.message);
     }
   };
 
@@ -233,40 +233,35 @@ const PosBillingPage = () => {
         <div className="flex flex-col sm:flex-row gap-3 mb-4">
           <div className="relative flex-1">
             <Input
-              size="large"
-              prefix={<Search size={18} className="text-slate-400 mr-2" />}
+              prefix={<Search size={18} className="text-slate-400" />}
               placeholder="Search phone model, accessory, or scan IMEI barcode..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="rounded-xl shadow-xs bg-slate-50"
+              className="bg-slate-50"
               allowClear
             />
           </div>
 
           {/* Category Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <button
+            <Button
+              variant={selectedCategory === 'ALL' ? 'default' : 'outline'}
+              size="sm"
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                selectedCategory === 'ALL'
-                  ? 'gradient-primary text-white shadow-md'
-                  : 'bg-slate-50 text-slate-700 hover:bg-brand-50 hover:text-brand-700 border border-slate-200'
-              }`}
+              className="whitespace-nowrap"
             >
               All Items
-            </button>
+            </Button>
             {categories.map((cat) => (
-              <button
+              <Button
                 key={cat.category_id}
+                variant={selectedCategory === cat.category_id ? 'default' : 'outline'}
+                size="sm"
                 onClick={() => setSelectedCategory(cat.category_id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                  selectedCategory === cat.category_id
-                    ? 'gradient-primary text-white shadow-md'
-                    : 'bg-slate-50 text-slate-700 hover:bg-brand-50 hover:text-brand-700 border border-slate-200'
-                }`}
+                className="whitespace-nowrap"
               >
                 {cat.category_name}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -287,7 +282,6 @@ const PosBillingPage = () => {
                     : 'bg-white border-slate-200 hover:border-brand-500 hover:shadow-lg'
                 }`}
               >
-                {/* Stock Tag */}
                 <div className="flex items-center justify-between mb-2">
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -308,7 +302,6 @@ const PosBillingPage = () => {
                   )}
                 </div>
 
-                {/* Image Placeholder / Icon */}
                 <div className="h-24 w-full rounded-xl bg-slate-50 overflow-hidden mb-2.5 flex items-center justify-center">
                   {p.image ? (
                     <img
@@ -351,7 +344,6 @@ const PosBillingPage = () => {
 
       {/* Right: Cart & Checkout Drawer (35%) */}
       <div className="xl:w-4/12 flex flex-col bg-white rounded-3xl p-5 border border-slate-200 shadow-sm justify-between">
-        {/* Customer Select Header */}
         <div>
           <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
             <div className="flex items-center gap-2">
@@ -360,31 +352,36 @@ const PosBillingPage = () => {
                 Active Checkout ({cart.length} items)
               </h3>
             </div>
-            <button
+            <Button
+              variant="link"
+              size="xs"
               onClick={() => setCart([])}
-              className="text-xs text-rose-600 font-bold hover:underline"
+              className="text-rose-600"
             >
               Clear Cart
-            </button>
+            </Button>
           </div>
 
-          {/* Customer Selector */}
           <div className="flex items-center gap-2 mb-3">
-            <Select
-              className="flex-1"
-              value={selectedCustomerId}
-              onChange={setSelectedCustomerId}
-              options={customers.map((c) => ({
-                value: c.customer_id,
-                label: `${c.name} (${c.phone})`,
-              }))}
-            />
+            <Select value={selectedCustomerId} onValueChange={setSelectedCustomerId}>
+              <SelectTrigger className="flex-1">
+                <SelectValue placeholder="Select customer" />
+              </SelectTrigger>
+              <SelectContent>
+                {customers.map((c) => (
+                  <SelectItem key={c.customer_id} value={String(c.customer_id)}>
+                    {c.name} ({c.phone})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Button
-              icon={<Plus size={14} />}
+              variant="outline"
+              size="default"
               onClick={() => setCustomerModalOpen(true)}
-              className="font-bold text-xs"
             >
-              New
+              <Plus size={14} />
+              <span>New</span>
             </Button>
           </div>
         </div>
@@ -418,41 +415,47 @@ const PosBillingPage = () => {
                       </span>
                     </div>
 
-                    {/* Quantity Controls */}
-                    <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg p-0.5">
-                      <button
+                    <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-0.5">
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        className="h-6 w-6 p-0 text-slate-600 hover:text-rose-600"
                         onClick={() => updateQuantity(item.product_id, -1)}
-                        className="w-5 h-5 flex items-center justify-center text-slate-600 hover:text-rose-500 font-bold"
                       >
                         <Minus size={12} />
-                      </button>
-                      <span className="text-xs font-bold w-4 text-center text-slate-900">
+                      </Button>
+                      <span className="text-xs font-bold w-5 text-center text-slate-900">
                         {item.quantity}
                       </span>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        className="h-6 w-6 p-0 text-slate-600 hover:text-brand-700"
                         onClick={() => updateQuantity(item.product_id, 1)}
-                        className="w-5 h-5 flex items-center justify-center text-slate-600 hover:text-brand-600 font-bold"
                       >
                         <Plus size={12} />
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
-                  {/* IMEI Selector if device is serial tracked */}
-                  {item.is_serial_tracked && (
+                  {item.is_serial_tracked && matchedImeis.length > 0 && (
                     <div className="flex items-center gap-1.5 pt-1">
                       <ShieldCheck size={13} className="text-brand-600 shrink-0" />
                       <Select
-                        size="small"
-                        placeholder="Assign IMEI..."
-                        className="flex-1 text-[11px]"
-                        value={item.selected_imei || undefined}
-                        onChange={(val) => updateCartImei(item.product_id, val)}
-                        options={matchedImeis.map((i) => ({
-                          value: i.imei1,
-                          label: `IMEI: ${i.imei1} (${i.color || 'Default'})`,
-                        }))}
-                      />
+                        value={item.selected_imei || matchedImeis[0]?.imei1}
+                        onValueChange={(val) => updateCartImei(item.product_id, val)}
+                      >
+                        <SelectTrigger className="h-8 text-[11px]">
+                          <SelectValue placeholder="Assign IMEI..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {matchedImeis.map((i) => (
+                            <SelectItem key={i.imei1} value={i.imei1}>
+                              IMEI: {i.imei1} ({i.color || 'Default'})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   )}
                 </div>
@@ -463,30 +466,24 @@ const PosBillingPage = () => {
 
         {/* Calculation & Payment Mode */}
         <div className="pt-3 border-t border-slate-200 space-y-3">
-          {/* Payment Mode Selector */}
           <div>
             <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1.5">
               Payment Method:
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               {['UPI', 'Cash', 'Card', 'Credit'].map((mode) => (
-                <button
+                <Button
                   key={mode}
-                  type="button"
+                  variant={paymentMode === mode ? 'default' : 'outline'}
+                  size="sm"
                   onClick={() => setPaymentMode(mode)}
-                  className={`py-1.5 rounded-xl font-bold text-xs transition-all ${
-                    paymentMode === mode
-                      ? 'gradient-primary text-white shadow-md'
-                      : 'bg-slate-50 text-slate-700 hover:bg-brand-50 hover:text-brand-700 border border-slate-200'
-                  }`}
                 >
                   {mode}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
-          {/* Subtotal, Tax, Total */}
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between text-slate-700 font-medium">
               <span>Subtotal</span>
@@ -499,11 +496,10 @@ const PosBillingPage = () => {
             <div className="flex justify-between items-center text-slate-700 font-medium">
               <span>Discount</span>
               <Input
-                size="small"
                 type="number"
                 value={discountAmount}
                 onChange={(e) => setDiscountAmount(e.target.value)}
-                className="w-24 text-right font-bold"
+                className="w-24 h-8 text-right font-bold text-xs"
               />
             </div>
             <div className="flex justify-between items-center text-base font-black text-slate-900 pt-2 border-t border-slate-200">
@@ -514,14 +510,11 @@ const PosBillingPage = () => {
             </div>
           </div>
 
-          {/* Checkout CTA */}
           <Button
-            type="primary"
-            size="large"
-            block
+            size="lg"
             onClick={handleCheckout}
             disabled={cart.length === 0}
-            className="h-12 gradient-primary border-0 font-bold text-sm shadow-lg flex items-center justify-center gap-2"
+            className="w-full h-12 text-sm shadow-lg"
           >
             <CheckCircle size={18} />
             <span>Complete Checkout & Print Bill</span>
@@ -529,140 +522,144 @@ const PosBillingPage = () => {
         </div>
       </div>
 
-      {/* Quick Customer Add Modal */}
-      <Modal
-        title="Add Customer Quick Entry"
-        open={customerModalOpen}
-        onCancel={() => setCustomerModalOpen(false)}
-        onOk={handleAddQuickCustomer}
-        okText="Save & Select"
-      >
-        <div className="space-y-3 pt-2">
-          <Input
-            placeholder="Customer Full Name (e.g. Ramesh Patel)"
-            value={newCustomerName}
-            onChange={(e) => setNewCustomerName(e.target.value)}
-          />
-          <Input
-            placeholder="Mobile Phone (10 digits)"
-            value={newCustomerPhone}
-            onChange={(e) => setNewCustomerPhone(e.target.value)}
-          />
-        </div>
-      </Modal>
-
-      {/* Printable Invoice Modal */}
-      <Modal
-        open={checkoutModalOpen}
-        onCancel={() => setCheckoutModalOpen(false)}
-        footer={null}
-        width={650}
-        destroyOnClose
-      >
-        {completedInvoice && (
-          <div id="printable-invoice" className="p-4 space-y-4 text-slate-800 bg-white">
-            {/* Store Header */}
-            <div className="text-center pb-3 border-b border-slate-200">
-              <h2 className="text-xl font-extrabold text-slate-900 uppercase tracking-tight">
-                NexMobile Technologies
-              </h2>
-              <p className="text-xs text-slate-500">
-                Shop 104-106, High Street Mall, MG Road, Pune | GSTIN: 27AABCM9182P1ZR
-              </p>
-              <p className="text-xs text-slate-500">Phone: +91 98765 43210</p>
+      {/* Quick Customer Add Dialog */}
+      <Dialog open={customerModalOpen} onOpenChange={setCustomerModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Customer Quick Entry</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAddQuickCustomer} className="space-y-3 pt-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="quick-cust-name">Customer Full Name</Label>
+              <Input
+                id="quick-cust-name"
+                placeholder="e.g. Ramesh Patel"
+                value={newCustomerName}
+                onChange={(e) => setNewCustomerName(e.target.value)}
+              />
             </div>
-
-            {/* Bill Details */}
-            <div className="flex justify-between text-xs pb-2 border-b border-slate-100">
-              <div>
-                <p>
-                  <strong className="text-slate-900">Invoice:</strong> {completedInvoice.invoice_no}
-                </p>
-                <p>
-                  <strong>Date:</strong> {completedInvoice.invoice_date}
-                </p>
-                <p>
-                  <strong>Payment Mode:</strong> {completedInvoice.payment_mode}
-                </p>
-              </div>
-              <div className="text-right">
-                <p>
-                  <strong className="text-slate-900">Customer:</strong> {completedInvoice.customer_name}
-                </p>
-                <p>
-                  <strong>Phone:</strong> {completedInvoice.customer_phone}
-                </p>
-              </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="quick-cust-phone">Mobile Phone</Label>
+              <Input
+                id="quick-cust-phone"
+                placeholder="Mobile Phone (10 digits)"
+                value={newCustomerPhone}
+                onChange={(e) => setNewCustomerPhone(e.target.value)}
+              />
             </div>
-
-            {/* Items Table */}
-            <table className="w-full text-xs text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-600">
-                  <th className="py-1">Item / IMEI Description</th>
-                  <th className="py-1 text-center">Qty</th>
-                  <th className="py-1 text-right">Rate</th>
-                  <th className="py-1 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {completedInvoice.items?.map((it, idx) => (
-                  <tr key={idx} className="border-b border-slate-100">
-                    <td className="py-1.5">
-                      <p className="font-bold text-slate-900">{it.product_name}</p>
-                      {it.imei1 && (
-                        <p className="text-[10px] text-slate-500 font-mono">IMEI: {it.imei1}</p>
-                      )}
-                    </td>
-                    <td className="py-1.5 text-center">{it.quantity}</td>
-                    <td className="py-1.5 text-right">{Number(it.unit_price).toLocaleString('en-IN')}</td>
-                    <td className="py-1.5 text-right font-bold">
-                      {Number(it.total_amount).toLocaleString('en-IN')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Total Summary */}
-            <div className="flex justify-end pt-2">
-              <div className="w-56 space-y-1 text-xs">
-                <div className="flex justify-between text-slate-500">
-                  <span>Subtotal:</span>
-                  <span>{completedInvoice.sub_total?.toLocaleString('en-IN')}</span>
-                </div>
-                {completedInvoice.discount_amount > 0 && (
-                  <div className="flex justify-between text-rose-500">
-                    <span>Discount:</span>
-                    <span>-{completedInvoice.discount_amount?.toLocaleString('en-IN')}</span>
-                  </div>
-                )}
-                <div className="flex justify-between font-black text-sm text-slate-900 pt-1 border-t border-slate-200">
-                  <span>Grand Total:</span>
-                  <span>{completedInvoice.net_amount?.toLocaleString('en-IN')}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Barcode Simulator & Terms */}
-            <div className="pt-4 text-center border-t border-dashed border-slate-300">
-              <div className="h-10 mx-auto w-48 bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-700 font-mono tracking-widest text-[11px] rounded">
-                *{completedInvoice.invoice_no}*
-              </div>
-              <p className="text-[10px] text-slate-400 mt-2">
-                Goods once sold with registered IMEI carry 1-year brand warranty. Thank you for your business!
-              </p>
-            </div>
-
-            {/* Print Action */}
-            <div className="pt-2 flex justify-end gap-2 no-print">
-              <Button icon={<Printer size={16} />} type="primary" onClick={() => window.print()}>
-                Print Thermal / A4 Receipt
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setCustomerModalOpen(false)}>
+                Cancel
               </Button>
+              <Button type="submit">Save & Select</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Printable Invoice Dialog */}
+      <Dialog open={checkoutModalOpen} onOpenChange={setCheckoutModalOpen}>
+        <DialogContent className="max-w-2xl">
+          {completedInvoice && (
+            <div id="printable-invoice" className="p-2 space-y-4 text-slate-800 bg-white">
+              <div className="text-center pb-3 border-b border-slate-200">
+                <h2 className="text-xl font-extrabold text-slate-900 uppercase tracking-tight">
+                  NexMobile Technologies
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Shop 104-106, High Street Mall, MG Road, Pune | GSTIN: 27AABCM9182P1ZR
+                </p>
+                <p className="text-xs text-slate-500">Phone: +91 98765 43210</p>
+              </div>
+
+              <div className="flex justify-between text-xs pb-2 border-b border-slate-100">
+                <div>
+                  <p>
+                    <strong className="text-slate-900">Invoice:</strong> {completedInvoice.invoice_no}
+                  </p>
+                  <p>
+                    <strong>Date:</strong> {completedInvoice.invoice_date}
+                  </p>
+                  <p>
+                    <strong>Payment Mode:</strong> {completedInvoice.payment_mode}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p>
+                    <strong className="text-slate-900">Customer:</strong> {completedInvoice.customer_name}
+                  </p>
+                  <p>
+                    <strong>Phone:</strong> {completedInvoice.customer_phone}
+                  </p>
+                </div>
+              </div>
+
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-600">
+                    <th className="py-1">Item / IMEI Description</th>
+                    <th className="py-1 text-center">Qty</th>
+                    <th className="py-1 text-right">Rate</th>
+                    <th className="py-1 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {completedInvoice.items?.map((it, idx) => (
+                    <tr key={idx} className="border-b border-slate-100">
+                      <td className="py-1.5">
+                        <p className="font-bold text-slate-900">{it.product_name}</p>
+                        {it.imei1 && (
+                          <p className="text-[10px] text-slate-500 font-mono">IMEI: {it.imei1}</p>
+                        )}
+                      </td>
+                      <td className="py-1.5 text-center">{it.quantity}</td>
+                      <td className="py-1.5 text-right">{Number(it.unit_price).toLocaleString('en-IN')}</td>
+                      <td className="py-1.5 text-right font-bold">
+                        {Number(it.total_amount).toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="flex justify-end pt-2">
+                <div className="w-56 space-y-1 text-xs">
+                  <div className="flex justify-between text-slate-500">
+                    <span>Subtotal:</span>
+                    <span>{completedInvoice.sub_total?.toLocaleString('en-IN')}</span>
+                  </div>
+                  {completedInvoice.discount_amount > 0 && (
+                    <div className="flex justify-between text-rose-500">
+                      <span>Discount:</span>
+                      <span>-{completedInvoice.discount_amount?.toLocaleString('en-IN')}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between font-black text-sm text-slate-900 pt-1 border-t border-slate-200">
+                    <span>Grand Total:</span>
+                    <span>{completedInvoice.net_amount?.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 text-center border-t border-dashed border-slate-300">
+                <div className="h-10 mx-auto w-48 bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-700 font-mono tracking-widest text-[11px] rounded">
+                  *{completedInvoice.invoice_no}*
+                </div>
+                <p className="text-[10px] text-slate-400 mt-2">
+                  Goods once sold with registered IMEI carry 1-year brand warranty. Thank you for your business!
+                </p>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2 no-print">
+                <Button onClick={() => window.print()}>
+                  <Printer size={16} />
+                  <span>Print Thermal / A4 Receipt</span>
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
-      </Modal>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

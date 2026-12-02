@@ -1,8 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Select, Tag, Space } from 'antd';
-import { BookOpen, Search, ArrowDownLeft, ArrowUpRight, Printer, Download } from 'lucide-react';
+import { Search, ArrowDownLeft, ArrowUpRight, Printer } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const DayBookPage = () => {
   const [dayBook, setDayBook] = useState([]);
@@ -80,7 +90,7 @@ const DayBookPage = () => {
       title: 'Payment Mode',
       dataIndex: 'mode',
       key: 'mode',
-      render: (m) => <Tag color="blue">{m}</Tag>,
+      render: (m) => <Badge variant="default">{m}</Badge>,
     },
     {
       title: 'Debit (In)',
@@ -117,42 +127,39 @@ const DayBookPage = () => {
         subtitle="Chronological real-time ledger of every debit and credit transaction executed in the store."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Day Book' }]}
         extra={
-          <Button icon={<Printer size={16} />} onClick={() => window.print()} className="font-bold h-10">
-            Print Daily Journal
+          <Button variant="outline" onClick={() => window.print()}>
+            <Printer size={16} />
+            <span>Print Daily Journal</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
-        {/* Filter & Summary Header */}
+      <div className="glass-card p-6 rounded-3xl space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 justify-between">
           <Input
-            prefix={<Search size={16} className="text-slate-400 mr-1" />}
+            prefix={<Search size={16} className="text-slate-400" />}
             placeholder="Search party, narration, or voucher number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="max-w-md rounded-xl"
+            className="max-w-md"
             allowClear
           />
 
-          <div className="flex items-center gap-3">
-            <Select
-              value={filterType}
-              onChange={setFilterType}
-              className="w-36"
-              options={[
-                { value: 'ALL', label: 'All Transactions' },
-                { value: 'RECEIPT', label: 'Receipts (In)' },
-                { value: 'PAYMENT', label: 'Payments (Out)' },
-              ]}
-            />
-          </div>
+          <Select value={filterType} onValueChange={setFilterType}>
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All Transactions" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Transactions</SelectItem>
+              <SelectItem value="RECEIPT">Receipts (In)</SelectItem>
+              <SelectItem value="PAYMENT">Payments (Out)</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
-        <Table dataSource={filtered} columns={columns} rowKey="id" pagination={{ pageSize: 8 }} />
+        <DataTable data={filtered} columns={columns} rowKey="id" pageSize={8} />
 
-        {/* Total Debit / Credit Footer Summary */}
-        <div className="p-4 rounded-2xl bg-slate-50 flex flex-col sm:flex-row items-center justify-between text-xs font-bold gap-3">
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs font-bold gap-3">
           <span className="text-slate-500">Day Total Summary:</span>
           <div className="flex items-center gap-6">
             <span className="text-emerald-600">

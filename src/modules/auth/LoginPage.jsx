@@ -1,50 +1,84 @@
 import React, { useState } from 'react';
-import { Form, Input, Button, Modal, Select } from 'antd';
 import { User, Lock, KeyRound, Smartphone, ShieldCheck, Zap, ArrowRight, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from '@/components/ui/sonner';
 
 const LoginPage = () => {
   const { login, register } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showSecondPassword, setShowSecondPassword] = useState(false);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
-  const [form] = Form.useForm();
-  const [registerForm] = Form.useForm();
+
+  const [username, setUsername] = useState('admin');
+  const [password, setPassword] = useState('admin123');
+  const [secondPassword, setSecondPassword] = useState('1234');
+
+  const [regUsername, setRegUsername] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regSecondPassword, setRegSecondPassword] = useState('');
+  const [regRole, setRegRole] = useState('Cashier');
+
   const navigate = useNavigate();
 
-  const handleLogin = async (values) => {
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    if (!username.trim() || !password) {
+      toast.error('Please enter username and password');
+      return;
+    }
     setLoading(true);
     try {
-      await login(values.username, values.password, values.secondPassword);
+      await login(username, password, secondPassword);
       navigate('/');
     } catch {
-      // Message already handled in authService/context
+      // Handled in AuthContext
     } finally {
       setLoading(false);
     }
   };
 
-  const handleRegister = async (values) => {
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    if (!regUsername.trim() || !regPassword) {
+      toast.error('Please enter username and password');
+      return;
+    }
     try {
-      await register(values.username, values.password, values.secondPassword, values.role);
+      await register(regUsername, regPassword, regSecondPassword, regRole);
       setRegisterModalOpen(false);
-      registerForm.resetFields();
+      setRegUsername('');
+      setRegPassword('');
+      setRegSecondPassword('');
+      setRegRole('Cashier');
     } catch {
-      // handled
+      // Handled in AuthContext
     }
   };
 
-  const fillQuickCredentials = (user, pass, pin = '') => {
-    form.setFieldsValue({
-      username: user,
-      password: pass,
-      secondPassword: pin,
-    });
-    if (pin) {
-      setShowSecondPassword(true);
-    }
+  const fillQuickCredentials = (u, p, pin = '') => {
+    setUsername(u);
+    setPassword(p);
+    setSecondPassword(pin);
+    setShowSecondPassword(Boolean(pin));
   };
 
   return (
@@ -63,9 +97,9 @@ const LoginPage = () => {
           <div>
             <h1 className="text-2xl font-black tracking-tight text-slate-900 flex items-center gap-2">
               NexMobile{' '}
-              <span className="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 font-bold">
+              <Badge variant="default" className="text-xs">
                 ERP
-              </span>
+              </Badge>
             </h1>
             <p className="text-xs text-slate-500">
               Mobile Shop & Retail Management Architecture
@@ -80,10 +114,10 @@ const LoginPage = () => {
           transition={{ duration: 0.6 }}
           className="relative z-10 my-12 max-w-xl"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-6">
+          <Badge variant="default" className="gap-1.5 px-3 py-1.5 text-xs mb-6">
             <Sparkles size={14} className="text-brand-600" />
             <span>Powering Next-Gen Smart Mobile Retailing</span>
-          </div>
+          </Badge>
 
           <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
             High-Speed POS, <br />
@@ -145,77 +179,67 @@ const LoginPage = () => {
             </p>
           </div>
 
-          <Form
-            form={form}
-            layout="vertical"
-            onFinish={handleLogin}
-            initialValues={{ username: 'admin', password: 'admin123', secondPassword: '1234' }}
-            requiredMark={false}
-          >
-            <Form.Item
-              name="username"
-              label={<span className="text-xs font-semibold text-slate-700">Username</span>}
-              rules={[{ required: true, message: 'Please enter username' }]}
-            >
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="login-username">Username</Label>
               <Input
-                prefix={<User size={16} className="text-slate-400 mr-1" />}
+                id="login-username"
+                prefix={<User size={16} className="text-slate-400" />}
                 placeholder="Username (e.g. admin)"
-                className="rounded-xl"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
-            </Form.Item>
+            </div>
 
-            <Form.Item
-              name="password"
-              label={<span className="text-xs font-semibold text-slate-700">Password</span>}
-              rules={[{ required: true, message: 'Please enter password' }]}
-            >
-              <Input.Password
-                prefix={<Lock size={16} className="text-slate-400 mr-1" />}
+            <div className="space-y-1.5">
+              <Label htmlFor="login-password">Password</Label>
+              <Input
+                id="login-password"
+                type="password"
+                prefix={<Lock size={16} className="text-slate-400" />}
                 placeholder="Password"
-                className="rounded-xl"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
-            </Form.Item>
+            </div>
 
-            {/* Toggle 2nd Password / Security PIN */}
-            <div className="mb-3">
-              <button
+            <div>
+              <Button
                 type="button"
+                variant="link"
+                size="xs"
                 onClick={() => setShowSecondPassword(!showSecondPassword)}
-                className="text-xs text-brand-700 hover:text-brand-600 font-semibold flex items-center gap-1"
+                className="gap-1.5 text-xs"
               >
                 <KeyRound size={13} />
                 <span>{showSecondPassword ? 'Hide' : 'Use'} Secondary Security PIN</span>
-              </button>
+              </Button>
             </div>
 
             {showSecondPassword && (
-              <Form.Item
-                name="secondPassword"
-                label={
-                  <span className="text-xs font-semibold text-slate-700">
-                    2nd Security PIN (Optional)
-                  </span>
-                }
-              >
-                <Input.Password
-                  prefix={<KeyRound size={16} className="text-slate-400 mr-1" />}
+              <div className="space-y-1.5">
+                <Label htmlFor="login-pin">2nd Security PIN (Optional)</Label>
+                <Input
+                  id="login-pin"
+                  type="password"
+                  prefix={<KeyRound size={16} className="text-slate-400" />}
                   placeholder="2nd PIN (Default: 1234)"
-                  className="rounded-xl"
+                  value={secondPassword}
+                  onChange={(e) => setSecondPassword(e.target.value)}
                 />
-              </Form.Item>
+              </div>
             )}
 
             <Button
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-              block
-              className="mt-2 h-11 gradient-primary border-0 font-bold text-sm shadow-md flex items-center justify-center gap-2 hover:opacity-95"
+              type="submit"
+              disabled={loading}
+              size="lg"
+              className="w-full mt-2 shadow-md"
             >
-              <span>Sign In to Terminal</span>
+              <span>{loading ? 'Signing in...' : 'Sign In to Terminal'}</span>
               <ArrowRight size={16} />
             </Button>
-          </Form>
+          </form>
 
           {/* Quick Demo Credentials */}
           <div className="mt-6 pt-5 border-t border-slate-200/80">
@@ -223,92 +247,105 @@ const LoginPage = () => {
               Quick Test Credentials:
             </p>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="xs"
                 onClick={() => fillQuickCredentials('admin', 'admin123', '1234')}
-                className="px-2.5 py-1 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold hover:bg-brand-100 transition-colors"
               >
                 Admin (Full Access)
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="outline"
+                size="xs"
+                className="bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                 onClick={() => fillQuickCredentials('manager', 'manager123')}
-                className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors"
               >
                 Manager
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="outline"
+                size="xs"
+                className="bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100"
                 onClick={() => fillQuickCredentials('cashier', 'cashier123')}
-                className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold hover:bg-amber-100 transition-colors"
               >
                 Cashier (POS)
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Register Trigger */}
           <div className="mt-4 text-center">
-            <button
+            <Button
+              variant="link"
+              size="xs"
               onClick={() => setRegisterModalOpen(true)}
-              className="text-xs text-slate-500 hover:text-slate-800 transition-colors"
+              className="text-slate-500 hover:text-slate-800 no-underline"
             >
-              Need a new staff account? <span className="text-brand-700 font-semibold">Register here</span>
-            </button>
+              Need a new staff account? <span className="text-brand-700 font-semibold ml-1">Register here</span>
+            </Button>
           </div>
         </motion.div>
       </div>
 
-      {/* Staff Register Modal */}
-      <Modal
-        title="Register New Staff / Terminal User"
-        open={registerModalOpen}
-        onCancel={() => setRegisterModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form
-          form={registerForm}
-          layout="vertical"
-          onFinish={handleRegister}
-          initialValues={{ role: 'User' }}
-          className="pt-2"
-        >
-          <Form.Item
-            name="username"
-            label="Username"
-            rules={[{ required: true, message: 'Enter username' }]}
-          >
-            <Input placeholder="Enter username" />
-          </Form.Item>
+      {/* Staff Register Dialog */}
+      <Dialog open={registerModalOpen} onOpenChange={setRegisterModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Register New Staff / Terminal User</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleRegister} className="space-y-4 pt-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="reg-username">Username</Label>
+              <Input
+                id="reg-username"
+                placeholder="Enter username"
+                value={regUsername}
+                onChange={(e) => setRegUsername(e.target.value)}
+              />
+            </div>
 
-          <Form.Item
-            name="password"
-            label="Password"
-            rules={[{ required: true, message: 'Enter password' }]}
-          >
-            <Input.Password placeholder="Enter password" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="reg-password">Password</Label>
+              <Input
+                id="reg-password"
+                type="password"
+                placeholder="Enter password"
+                value={regPassword}
+                onChange={(e) => setRegPassword(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="secondPassword" label="Secondary Security PIN (Optional)">
-            <Input.Password placeholder="e.g. 1234" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="reg-pin">Secondary Security PIN (Optional)</Label>
+              <Input
+                id="reg-pin"
+                type="password"
+                placeholder="e.g. 1234"
+                value={regSecondPassword}
+                onChange={(e) => setRegSecondPassword(e.target.value)}
+              />
+            </div>
 
-          <Form.Item name="role" label="System Role">
-            <Select
-              options={[
-                { value: 'Admin', label: 'Admin (Full Privileges)' },
-                { value: 'Manager', label: 'Manager (Inventory & Registers)' },
-                { value: 'Cashier', label: 'Cashier (Sales & POS)' },
-              ]}
-            />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label>System Role</Label>
+              <Select value={regRole} onValueChange={setRegRole}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Admin">Admin (Full Privileges)</SelectItem>
+                  <SelectItem value="Manager">Manager (Inventory & Registers)</SelectItem>
+                  <SelectItem value="Cashier">Cashier (Sales & POS)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Create User Account
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Create User Account
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

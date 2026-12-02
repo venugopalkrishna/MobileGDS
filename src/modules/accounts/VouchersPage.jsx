@@ -1,13 +1,37 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, Select, message } from 'antd';
-import { DollarSign, Plus, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from '@/components/ui/sonner';
 
 const VouchersPage = () => {
   const [vouchers, setVouchers] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
+
+  const [voucherType, setVoucherType] = useState('PAYMENT');
+  const [partyType, setPartyType] = useState('SUPPLIER');
+  const [partyName, setPartyName] = useState('');
+  const [amount, setAmount] = useState('');
+  const [paymentMode, setPaymentMode] = useState('Bank Transfer (RTGS/NEFT)');
+  const [notes, setNotes] = useState('');
 
   useEffect(() => {
     loadVouchers();
@@ -18,15 +42,26 @@ const VouchersPage = () => {
     setVouchers(data || []);
   };
 
-  const handleCreateVoucher = async (values) => {
+  const handleCreateVoucher = async (e) => {
+    e.preventDefault();
+    if (!partyName || !amount) {
+      toast.error('Please enter party name and voucher amount');
+      return;
+    }
     const newV = await dataService.addVoucher({
-      ...values,
-      amount: Number(values.amount),
+      voucher_type: voucherType,
+      party_type: partyType,
+      party_name: partyName,
+      amount: Number(amount),
+      payment_mode: paymentMode,
+      notes,
     });
     setVouchers((prev) => [newV, ...prev]);
     setModalOpen(false);
-    form.resetFields();
-    message.success('Voucher recorded and logged into Day Book!');
+    setPartyName('');
+    setAmount('');
+    setNotes('');
+    toast.success('Voucher recorded and logged into Day Book!');
   };
 
   const columns = [
@@ -110,80 +145,107 @@ const VouchersPage = () => {
         subtitle="Record vendor payments, customer receipts, advance bookings, and journal entries."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Vouchers' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            Create Voucher
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} />
+            <span>Create Voucher</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80">
-        <Table dataSource={vouchers} columns={columns} rowKey="voucher_id" pagination={{ pageSize: 8 }} />
+      <div className="glass-card p-6 rounded-3xl">
+        <DataTable data={vouchers} columns={columns} rowKey="voucher_id" pageSize={8} />
       </div>
 
-      <Modal
-        title="Create New Accounting Voucher"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleCreateVoucher} className="pt-2">
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="voucher_type" label="Voucher Nature" rules={[{ required: true }]}>
-              <Select
-                options={[
-                  { value: 'PAYMENT', label: 'Payment Voucher (Outward)' },
-                  { value: 'RECEIPT', label: 'Receipt Voucher (Inward)' },
-                ]}
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create New Accounting Voucher</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateVoucher} className="space-y-3.5 pt-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Voucher Nature</Label>
+                <Select value={voucherType} onValueChange={setVoucherType}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Nature" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="PAYMENT">Payment Voucher (Outward)</SelectItem>
+                    <SelectItem value="RECEIPT">Receipt Voucher (Inward)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Party Category</Label>
+                <Select value={partyType} onValueChange={setPartyType}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="SUPPLIER">Supplier / Vendor</SelectItem>
+                    <SelectItem value="CUSTOMER">Customer</SelectItem>
+                    <SelectItem value="EXPENSE">Expense Account</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="v-party">Party / Beneficiary Name</Label>
+              <Input
+                id="v-party"
+                placeholder="e.g. Supreme Mobile Distributors"
+                value={partyName}
+                onChange={(e) => setPartyName(e.target.value)}
               />
-            </Form.Item>
+            </div>
 
-            <Form.Item name="party_type" label="Party Category" rules={[{ required: true }]}>
-              <Select
-                options={[
-                  { value: 'SUPPLIER', label: 'Supplier / Vendor' },
-                  { value: 'CUSTOMER', label: 'Customer' },
-                  { value: 'EXPENSE', label: 'Expense Account' },
-                ]}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="v-amt">Amount</Label>
+                <Input
+                  id="v-amt"
+                  type="number"
+                  placeholder="Voucher Amount"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Payment Channel</Label>
+                <Select value={paymentMode} onValueChange={setPaymentMode}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Channel" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Bank Transfer (RTGS/NEFT)">Bank Transfer</SelectItem>
+                    <SelectItem value="UPI QR">UPI QR</SelectItem>
+                    <SelectItem value="Cash">Cash in Hand</SelectItem>
+                    <SelectItem value="Cheque">Cheque</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="v-notes">Narration / Reason</Label>
+              <Textarea
+                id="v-notes"
+                rows={2}
+                placeholder="Bill clearance or advance settlement"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
               />
-            </Form.Item>
-          </div>
+            </div>
 
-          <Form.Item name="party_name" label="Party / Beneficiary Name" rules={[{ required: true }]}>
-            <Input placeholder="e.g. Supreme Mobile Distributors" />
-          </Form.Item>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="amount" label="Amount" rules={[{ required: true }]}>
-              <Input type="number" placeholder="Voucher Amount" />
-            </Form.Item>
-
-            <Form.Item name="payment_mode" label="Payment Channel" rules={[{ required: true }]}>
-              <Select
-                options={[
-                  { value: 'Bank Transfer (RTGS/NEFT)', label: 'Bank Transfer' },
-                  { value: 'UPI QR', label: 'UPI QR' },
-                  { value: 'Cash', label: 'Cash in Hand' },
-                  { value: 'Cheque', label: 'Cheque' },
-                ]}
-              />
-            </Form.Item>
-          </div>
-
-          <Form.Item name="notes" label="Narration / Reason">
-            <Input.TextArea rows={2} placeholder="Bill clearance or advance settlement" />
-          </Form.Item>
-
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Post Voucher Entry
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Post Voucher Entry
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

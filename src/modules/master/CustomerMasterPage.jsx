@@ -1,14 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Input, Modal, Form, message } from 'antd';
-import { Plus, Search, Users, Phone, Mail } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/data-table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { toast } from '@/components/ui/sonner';
 
 const CustomerMasterPage = () => {
   const [customers, setCustomers] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form] = Form.useForm();
   const [search, setSearch] = useState('');
+
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [creditLimit, setCreditLimit] = useState('');
+  const [address, setAddress] = useState('');
 
   useEffect(() => {
     loadCustomers();
@@ -19,11 +36,28 @@ const CustomerMasterPage = () => {
     setCustomers(data || []);
   };
 
-  const handleCreate = async (values) => {
-    await dataService.addCustomer(values);
-    message.success('Customer registered');
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    if (!name || !phone) {
+      toast.error('Please enter customer name and phone');
+      return;
+    }
+    await dataService.addCustomer({
+      name,
+      phone,
+      email,
+      gstin,
+      credit_limit: Number(creditLimit || 0),
+      address,
+    });
+    toast.success('Customer registered');
     setModalOpen(false);
-    form.resetFields();
+    setName('');
+    setPhone('');
+    setEmail('');
+    setGstin('');
+    setCreditLimit('');
+    setAddress('');
     loadCustomers();
   };
 
@@ -39,7 +73,7 @@ const CustomerMasterPage = () => {
       title: 'Customer Name',
       dataIndex: 'name',
       key: 'name',
-      render: (name) => <span className="font-bold text-slate-800">{name}</span>,
+      render: (n) => <span className="font-bold text-slate-800">{n}</span>,
     },
     {
       title: 'Mobile Phone',
@@ -51,7 +85,7 @@ const CustomerMasterPage = () => {
       title: 'Email',
       dataIndex: 'email',
       key: 'email',
-      render: (e) => <span className="text-xs text-slate-500">{e || '-'}</span>,
+      render: (em) => <span className="text-xs text-slate-500">{em || '-'}</span>,
     },
     {
       title: 'GSTIN',
@@ -98,71 +132,104 @@ const CustomerMasterPage = () => {
         subtitle="Customer records, contact information, GSTIN, credit limits, and loyalty rewards."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Customers' }]}
         extra={
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => setModalOpen(true)}
-            className="gradient-primary border-0 font-bold h-10"
-          >
-            Add Customer
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} />
+            <span>Add Customer</span>
           </Button>
         }
       />
 
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-4">
+      <div className="glass-card p-6 rounded-3xl space-y-4">
         <Input
-          prefix={<Search size={16} className="text-slate-400 mr-1" />}
+          prefix={<Search size={16} className="text-slate-400" />}
           placeholder="Search customer name, mobile, email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-md rounded-xl"
+          className="max-w-md"
           allowClear
         />
 
-        <Table dataSource={filtered} columns={columns} rowKey="customer_id" pagination={{ pageSize: 8 }} />
+        <DataTable data={filtered} columns={columns} rowKey="customer_id" pageSize={8} />
       </div>
 
-      <Modal
-        title="Register New Customer"
-        open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form form={form} layout="vertical" onFinish={handleCreate} className="pt-2">
-          <Form.Item name="name" label="Customer Name" rules={[{ required: true }]}>
-            <Input placeholder="Full Name" />
-          </Form.Item>
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Register New Customer</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="cust-name">Customer Name</Label>
+              <Input
+                id="cust-name"
+                placeholder="Full Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="phone" label="Mobile Phone" rules={[{ required: true }]}>
-              <Input placeholder="10-digit number" />
-            </Form.Item>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="cust-phone">Mobile Phone</Label>
+                <Input
+                  id="cust-phone"
+                  placeholder="10-digit number"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </div>
 
-            <Form.Item name="email" label="Email Address">
-              <Input placeholder="name@example.com" />
-            </Form.Item>
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="cust-email">Email Address</Label>
+                <Input
+                  id="cust-email"
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="gstin" label="GSTIN (For Business Billing)">
-              <Input placeholder="e.g. 27AABCT3518Q1ZV" />
-            </Form.Item>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="cust-gstin">GSTIN (For Business)</Label>
+                <Input
+                  id="cust-gstin"
+                  placeholder="e.g. 27AABCT3518Q1ZV"
+                  value={gstin}
+                  onChange={(e) => setGstin(e.target.value)}
+                />
+              </div>
 
-            <Form.Item name="credit_limit" label="Allowed Credit Limit">
-              <Input type="number" placeholder="e.g. 50000" />
-            </Form.Item>
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="cust-credit">Allowed Credit Limit</Label>
+                <Input
+                  id="cust-credit"
+                  type="number"
+                  placeholder="e.g. 50000"
+                  value={creditLimit}
+                  onChange={(e) => setCreditLimit(e.target.value)}
+                />
+              </div>
+            </div>
 
-          <Form.Item name="address" label="Billing Address">
-            <Input.TextArea rows={2} placeholder="Street, City, PIN code" />
-          </Form.Item>
+            <div className="space-y-1.5">
+              <Label htmlFor="cust-address">Billing Address</Label>
+              <Textarea
+                id="cust-address"
+                rows={2}
+                placeholder="Street, City, PIN code"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </div>
 
-          <Button type="primary" htmlType="submit" block className="h-10 mt-2 font-bold gradient-primary border-0">
-            Save Customer Record
-          </Button>
-        </Form>
-      </Modal>
+            <Button type="submit" className="w-full h-10 font-bold">
+              Save Customer Record
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
