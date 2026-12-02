@@ -14,6 +14,7 @@ import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
 import { useAppTheme } from '../../context/ThemeContext';
 import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { DataTable } from '@/components/ui/data-table';
@@ -183,23 +184,23 @@ const DashboardPage = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
+          <RippleButton
             size="lg"
             onClick={() => navigate('/sale/pos')}
             className="shadow-md"
           >
             <ShoppingCart size={18} />
             <span>Launch POS Counter</span>
-          </Button>
+          </RippleButton>
 
-          <Button
+          <RippleButton
             variant="outline"
             size="lg"
             onClick={() => navigate('/inventory/imei-tracker')}
           >
             <Search size={16} />
             <span>IMEI Lookup</span>
-          </Button>
+          </RippleButton>
         </div>
       </div>
 
@@ -418,13 +419,13 @@ const DashboardPage = () => {
             </div>
           </div>
 
-          <Button
+          <RippleButton
             variant="secondary"
             onClick={() => navigate('/registers')}
             className="mt-6 w-full"
           >
             Open All Registers Hub (11-in-1)
-          </Button>
+          </RippleButton>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -132,10 +132,10 @@ const CustomerMasterPage = () => {
         subtitle="Customer records, contact information, GSTIN, credit limits, and loyalty rewards."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Customers' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Add Customer</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -224,9 +224,9 @@ const CustomerMasterPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Save Customer Record
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

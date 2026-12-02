@@ -3,7 +3,7 @@ import { TrendingDown, Plus, DollarSign } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -123,10 +123,10 @@ const ExpensesPage = () => {
         subtitle="Track shop rent, electricity, refreshments, staff incentives, and store maintenance."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Expenses' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Record Expense</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -242,9 +242,9 @@ const ExpensesPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Save Expense
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

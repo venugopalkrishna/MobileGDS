@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Tag as TagIcon } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -86,10 +86,10 @@ const BrandMasterPage = () => {
         subtitle="Manage smartphone and accessory OEM manufacturers (Apple, Samsung, OnePlus, Xiaomi, etc.)."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Brands' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Add Brand</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -123,9 +123,9 @@ const BrandMasterPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Save Brand Entry
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

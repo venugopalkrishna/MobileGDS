@@ -191,24 +191,30 @@ const NAV_SECTIONS = [
 const Sidebar = ({ collapsed }) => {
   const location = useLocation();
   const { user } = useAuth();
+  const [hoveredPath, setHoveredPath] = useState(null);
 
   return (
-    <aside
-      className={`fixed left-0 top-0 bottom-0 z-30 transition-all duration-300 ease-in-out flex flex-col bg-white border-r border-slate-200/80 text-slate-600 shadow-[4px_0_24px_-12px_rgba(15,23,42,0.06)] ${
-        collapsed ? 'w-20' : 'w-64'
-      }`}
+    <motion.aside
+      initial={false}
+      animate={{ width: collapsed ? 80 : 256 }}
+      transition={{ duration: 0.3, ease: 'easeInOut' }}
+      className="fixed left-0 top-0 bottom-0 z-30 flex flex-col bg-white border-r border-slate-200/80 text-slate-600 shadow-[4px_0_24px_-12px_rgba(15,23,42,0.06)] overflow-hidden"
     >
       {/* Brand Header */}
       <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100 bg-white">
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white shadow-md shrink-0">
+          <motion.div
+            whileHover={{ scale: 1.08, rotate: -4 }}
+            transition={{ duration: 0.2, ease: 'easeInOut' }}
+            className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white shadow-md shrink-0 cursor-pointer"
+          >
             <Smartphone size={22} className="stroke-[2.5]" />
-          </div>
+          </motion.div>
           {!collapsed && (
             <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
             >
               <h2 className="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5">
                 NexMobile
@@ -224,23 +230,32 @@ const Sidebar = ({ collapsed }) => {
 
       {/* Quick Launch POS Button */}
       <div className="p-3">
-        <NavLink
-          to="/sale/pos"
-          className={({ isActive }) =>
-            `flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white shadow-md transition-all duration-200 ${
-              isActive
-                ? 'gradient-primary ring-2 ring-brand-200 shadow-lg'
-                : 'gradient-primary hover:opacity-95 hover:shadow-lg'
-            }`
-          }
+        <motion.div
+          whileHover={{ scale: 1.02, y: -1 }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ duration: 0.18, ease: 'easeInOut' }}
         >
-          <ShoppingCart size={17} strokeWidth={2.5} />
-          {!collapsed && <span>Open POS Counter</span>}
-        </NavLink>
+          <NavLink
+            to="/sale/pos"
+            className={({ isActive }) =>
+              `flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl font-bold text-xs uppercase tracking-wider text-white shadow-md transition-all duration-200 ease-in-out ${
+                isActive
+                  ? 'gradient-primary ring-2 ring-brand-200 shadow-lg'
+                  : 'gradient-primary hover:opacity-95 hover:shadow-lg'
+              }`
+            }
+          >
+            <ShoppingCart size={17} strokeWidth={2.5} />
+            {!collapsed && <span>Open POS Counter</span>}
+          </NavLink>
+        </motion.div>
       </div>
 
       {/* Navigation Links Scroll Container */}
-      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+      <div
+        className="flex-1 overflow-y-auto px-3 py-2 space-y-5"
+        onMouseLeave={() => setHoveredPath(null)}
+      >
         {NAV_SECTIONS.map((section, idx) => (
           <div key={idx} className="space-y-1">
             {!collapsed && (
@@ -251,36 +266,61 @@ const Sidebar = ({ collapsed }) => {
             {section.items.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path;
+              const isHovered = hoveredPath === item.path && !isActive;
 
               const content = (
-                <NavLink
-                  to={item.path}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 group relative ${
-                    isActive
-                      ? 'gradient-primary text-white shadow-md'
-                      : 'text-slate-600 hover:text-brand-700 hover:bg-brand-50/70'
-                  }`}
+                <motion.div
+                  whileHover={{ x: collapsed ? 0 : 4 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: 'easeInOut' }}
+                  onMouseEnter={() => setHoveredPath(item.path)}
+                  className="relative"
                 >
-                  <Icon
-                    size={18}
-                    className={`shrink-0 transition-colors ${
+                  <NavLink
+                    to={item.path}
+                    className={`relative flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-colors duration-200 ease-in-out group ${
                       isActive
                         ? 'text-white'
-                        : 'text-slate-400 group-hover:text-brand-600'
+                        : 'text-slate-600 hover:text-brand-700'
                     }`}
-                  />
-                  {!collapsed && (
-                    <span className="truncate flex-1">{item.label}</span>
-                  )}
-                  {!collapsed && item.badge && (
-                    <span
-                      style={{ backgroundColor: item.badgeColor }}
-                      className="text-[9px] font-black text-white px-1.5 py-0.5 rounded-full shadow-sm"
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </NavLink>
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="sidebar-active-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-xl gradient-primary shadow-md"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {isHovered && (
+                      <motion.span
+                        layoutId="sidebar-hover-pill"
+                        transition={{ duration: 0.18, ease: 'easeInOut' }}
+                        className="absolute inset-0 rounded-xl bg-brand-50/90 border border-brand-200/60"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon
+                      size={18}
+                      className={`relative z-10 shrink-0 transition-transform duration-200 ease-in-out group-hover:scale-110 ${
+                        isActive
+                          ? 'text-white'
+                          : 'text-slate-400 group-hover:text-brand-600'
+                      }`}
+                    />
+                    {!collapsed && (
+                      <span className="relative z-10 truncate flex-1">{item.label}</span>
+                    )}
+                    {!collapsed && item.badge && (
+                      <span
+                        style={{ backgroundColor: item.badgeColor }}
+                        className="relative z-10 text-[9px] font-black text-white px-1.5 py-0.5 rounded-full shadow-sm transition-transform duration-200 group-hover:scale-105"
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </NavLink>
+                </motion.div>
               );
 
               return collapsed ? (
@@ -298,7 +338,11 @@ const Sidebar = ({ collapsed }) => {
 
       {/* Footer User Info */}
       <div className="p-3 border-t border-slate-100 bg-brand-50/40">
-        <div className="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/70 shadow-xs">
+        <motion.div
+          whileHover={{ y: -1 }}
+          transition={{ duration: 0.18, ease: 'easeInOut' }}
+          className="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/70 hover:border-brand-200 shadow-xs transition-colors duration-200"
+        >
           <Avatar className="w-8 h-8 rounded-lg border border-brand-200 shrink-0">
             <AvatarFallback className="rounded-lg bg-brand-50 text-brand-700 font-bold text-xs uppercase">
               {user?.username ? user.username.charAt(0) : 'A'}
@@ -314,9 +358,9 @@ const Sidebar = ({ collapsed }) => {
               </p>
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
-    </aside>
+    </motion.aside>
   );
 };
 

@@ -114,6 +114,31 @@
   background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
 }
 
+/* shadcn.io Ripple Button Animation */
+@keyframes rippling {
+  0% {
+    opacity: 0.55;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.animate-rippling {
+  animation-name: rippling;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rippling {
+    animation: none !important;
+    display: none;
+  }
+}
+
 /* Print Invoice Styles */
 @media print {
   body * {

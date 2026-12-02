@@ -3,7 +3,7 @@ import { Wallet, ArrowDownLeft, ArrowUpRight, Calculator, Save } from 'lucide-re
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/sonner';
 
@@ -62,10 +62,10 @@ const CashRegisterPage = () => {
         subtitle="Live counter cash book balance, cash sales inflow, drawer expenses, and denomination audit."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Cash Register' }]}
         extra={
-          <Button onClick={handleSaveDenominations} className="gradient-emerald">
+          <RippleButton onClick={handleSaveDenominations} className="gradient-emerald">
             <Save size={16} />
             <span>Save Drawer Audit</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -189,9 +189,9 @@ const CashRegisterPage = () => {
             </p>
           </div>
 
-          <Button onClick={handleSaveDenominations} className="w-full h-11 gradient-emerald">
+          <RippleButton onClick={handleSaveDenominations} className="w-full h-11 gradient-emerald">
             Confirm Shift Close
-          </Button>
+          </RippleButton>
         </div>
       </div>
     </div>

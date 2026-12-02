@@ -5,6 +5,7 @@ import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
@@ -140,10 +141,10 @@ const SalesInvoicesPage = () => {
         subtitle="Complete chronological billing registry with line items and customer records."
         breadcrumbs={[{ title: 'Sales', path: '/sale/invoices' }, { title: 'Invoices' }]}
         extra={
-          <Button onClick={() => navigate('/sale/pos')}>
+          <RippleButton onClick={() => navigate('/sale/pos')}>
             <ShoppingCart size={16} />
             <span>New POS Checkout</span>
-          </Button>
+          </RippleButton>
         }
       />
 

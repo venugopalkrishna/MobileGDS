@@ -14,7 +14,7 @@ const MainLayout = () => {
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 ${
+        className={`flex-1 flex flex-col transition-all duration-300 ease-in-out ${
           collapsed ? 'pl-20' : 'pl-64'
         }`}
       >

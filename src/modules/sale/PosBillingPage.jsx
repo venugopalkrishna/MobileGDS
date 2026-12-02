@@ -13,8 +13,10 @@ import {
 import { dataService } from '../../api/dataService';
 import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -229,8 +231,8 @@ const PosBillingPage = () => {
     <div className="flex flex-col xl:flex-row gap-6 h-[calc(100vh-140px)] min-h-[750px]">
       {/* Left: Products Browser (65%) */}
       <div className="xl:w-8/12 flex flex-col bg-white rounded-3xl p-5 border border-slate-200 shadow-sm overflow-hidden">
-        {/* Search & Barcode Scan Bar */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-4">
+        {/* Search & Category Tabs Bar */}
+        <div className="flex flex-col gap-3 mb-4">
           <div className="relative flex-1">
             <Input
               prefix={<Search size={18} className="text-slate-400" />}
@@ -242,28 +244,27 @@ const PosBillingPage = () => {
             />
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <Button
-              variant={selectedCategory === 'ALL' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setSelectedCategory('ALL')}
-              className="whitespace-nowrap"
-            >
-              All Items
-            </Button>
-            {categories.map((cat) => (
-              <Button
-                key={cat.category_id}
-                variant={selectedCategory === cat.category_id ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setSelectedCategory(cat.category_id)}
-                className="whitespace-nowrap"
-              >
-                {cat.category_name}
-              </Button>
-            ))}
-          </div>
+          {/* Category Filter Tabs (shadcn Tabs) */}
+          <Tabs
+            value={String(selectedCategory)}
+            onValueChange={(val) => setSelectedCategory(val)}
+            className="w-full"
+          >
+            <TabsList className="w-full justify-start overflow-x-auto flex-nowrap">
+              <TabsTrigger value="ALL" className="whitespace-nowrap">
+                All Items
+              </TabsTrigger>
+              {categories.map((cat) => (
+                <TabsTrigger
+                  key={cat.category_id}
+                  value={String(cat.category_id)}
+                  className="whitespace-nowrap"
+                >
+                  {cat.category_name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
 
         {/* Product Cards Grid */}
@@ -375,14 +376,14 @@ const PosBillingPage = () => {
                 ))}
               </SelectContent>
             </Select>
-            <Button
+            <RippleButton
               variant="outline"
               size="default"
               onClick={() => setCustomerModalOpen(true)}
             >
               <Plus size={14} />
               <span>New</span>
-            </Button>
+            </RippleButton>
           </div>
         </div>
 
@@ -472,14 +473,14 @@ const PosBillingPage = () => {
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               {['UPI', 'Cash', 'Card', 'Credit'].map((mode) => (
-                <Button
+                <RippleButton
                   key={mode}
                   variant={paymentMode === mode ? 'default' : 'outline'}
                   size="sm"
                   onClick={() => setPaymentMode(mode)}
                 >
                   {mode}
-                </Button>
+                </RippleButton>
               ))}
             </div>
           </div>
@@ -510,7 +511,7 @@ const PosBillingPage = () => {
             </div>
           </div>
 
-          <Button
+          <RippleButton
             size="lg"
             onClick={handleCheckout}
             disabled={cart.length === 0}
@@ -518,7 +519,7 @@ const PosBillingPage = () => {
           >
             <CheckCircle size={18} />
             <span>Complete Checkout & Print Bill</span>
-          </Button>
+          </RippleButton>
         </div>
       </div>
 
@@ -651,10 +652,10 @@ const PosBillingPage = () => {
               </div>
 
               <div className="pt-2 flex justify-end gap-2 no-print">
-                <Button onClick={() => window.print()}>
+                <RippleButton onClick={() => window.print()}>
                   <Printer size={16} />
                   <span>Print Thermal / A4 Receipt</span>
-                </Button>
+                </RippleButton>
               </div>
             </div>
           )}

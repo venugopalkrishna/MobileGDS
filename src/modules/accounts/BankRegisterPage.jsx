@@ -3,7 +3,7 @@ import { Landmark, Plus, CreditCard, QrCode } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -127,10 +127,10 @@ const BankRegisterPage = () => {
         subtitle="Manage business bank current accounts, UPI QR settlements, card swipes, and RTGS/NEFT transfers."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Bank Register' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Add Bank Account</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -233,9 +233,9 @@ const BankRegisterPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Register Bank Account
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

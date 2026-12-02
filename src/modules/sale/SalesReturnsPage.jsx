@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -126,13 +126,13 @@ const SalesReturnsPage = () => {
         subtitle="Process device returns, warranty replacements, and IMEI re-stocking."
         breadcrumbs={[{ title: 'Sales', path: '/sale/invoices' }, { title: 'Returns' }]}
         extra={
-          <Button
+          <RippleButton
             onClick={() => setModalOpen(true)}
             className="gradient-rose border-0 font-bold"
           >
             <Plus size={16} />
             <span>Record Sales Return</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -208,9 +208,9 @@ const SalesReturnsPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold gradient-rose">
+            <RippleButton type="submit" className="w-full h-10 font-bold gradient-rose">
               Confirm & Restock Device
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

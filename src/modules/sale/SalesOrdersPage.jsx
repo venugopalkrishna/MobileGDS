@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DataTable } from '@/components/ui/data-table';
@@ -146,10 +146,10 @@ const SalesOrdersPage = () => {
         subtitle="Manage customer preorder bookings, upcoming phone launches, and advance receipts."
         breadcrumbs={[{ title: 'Sales', path: '/sale/invoices' }, { title: 'Orders & Bookings' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Create Booking Order</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -223,9 +223,9 @@ const SalesOrdersPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Confirm & Save Booking
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

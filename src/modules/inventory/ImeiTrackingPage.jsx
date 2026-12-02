@@ -4,6 +4,7 @@ import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
 import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DataTable } from '@/components/ui/data-table';
@@ -197,7 +198,7 @@ const ImeiTrackingPage = () => {
         subtitle="Lookup end-to-end device lifecycle: Purchase Bill -> Store Inventory -> POS Customer Sale -> Warranty."
         breadcrumbs={[{ title: 'Inventory', path: '/inventory/stock' }, { title: 'IMEI Tracker' }]}
         extra={
-          <Button
+          <RippleButton
             onClick={() => {
               setFormState((s) => ({
                 ...s,
@@ -208,7 +209,7 @@ const ImeiTrackingPage = () => {
           >
             <Plus size={16} />
             <span>Inward New IMEI</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -342,9 +343,9 @@ const ImeiTrackingPage = () => {
               </div>
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Register Inward Device
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

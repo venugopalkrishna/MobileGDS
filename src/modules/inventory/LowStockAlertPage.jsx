@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import { toast } from '@/components/ui/sonner';
@@ -63,14 +63,14 @@ const LowStockAlertPage = () => {
       key: 'act',
       sortable: false,
       render: (_, r) => (
-        <Button
+        <RippleButton
           size="xs"
           onClick={() => {
             toast.info(`Created Purchase Requisition for ${r.product_name}`);
           }}
         >
           Draft Purchase PO
-        </Button>
+        </RippleButton>
       ),
     },
   ];

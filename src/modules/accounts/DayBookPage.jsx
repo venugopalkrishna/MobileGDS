@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, ArrowDownLeft, ArrowUpRight, Printer } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
@@ -127,10 +127,10 @@ const DayBookPage = () => {
         subtitle="Chronological real-time ledger of every debit and credit transaction executed in the store."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Day Book' }]}
         extra={
-          <Button variant="outline" onClick={() => window.print()}>
+          <RippleButton variant="outline" onClick={() => window.print()}>
             <Printer size={16} />
             <span>Print Daily Journal</span>
-          </Button>
+          </RippleButton>
         }
       />
 

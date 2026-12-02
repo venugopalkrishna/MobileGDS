@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -145,10 +145,10 @@ const VouchersPage = () => {
         subtitle="Record vendor payments, customer receipts, advance bookings, and journal entries."
         breadcrumbs={[{ title: 'Accounts', path: '/accounts/cash-register' }, { title: 'Vouchers' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Create Voucher</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -240,9 +240,9 @@ const VouchersPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Post Voucher Entry
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

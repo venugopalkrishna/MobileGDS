@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -85,10 +85,10 @@ const CategoryMasterPage = () => {
         subtitle="Organize product lines: Smartphones, Keypad Phones, Audio, Chargers, Protection, and Wearables."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Categories' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Add Category</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -133,9 +133,9 @@ const CategoryMasterPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Save Category
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

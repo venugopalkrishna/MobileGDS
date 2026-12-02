@@ -15,7 +15,7 @@ import {
 import PageHeader from '../../components/common/PageHeader';
 import StatusTag from '../../components/common/StatusTag';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -287,10 +287,10 @@ const RegistersHubPage = () => {
         subtitle="Comprehensive 11-in-1 register repository: Sales, Purchases, Stock, IMEI, Cash, Bank, Day Book, Credit, Payables, Expenses, and GST."
         breadcrumbs={[{ title: 'Registers', path: '/registers' }, { title: 'All Registers Hub' }]}
         extra={
-          <Button variant="outline" onClick={() => window.print()}>
+          <RippleButton variant="outline" onClick={() => window.print()}>
             <Printer size={16} />
             <span>Print Register Report</span>
-          </Button>
+          </RippleButton>
         }
       />
 

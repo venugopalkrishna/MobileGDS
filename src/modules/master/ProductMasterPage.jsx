@@ -3,6 +3,7 @@ import { Plus, Search, Edit2, Trash2, Smartphone } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
 import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -252,7 +253,7 @@ const ProductMasterPage = () => {
         subtitle="Catalog and configure smartphones, audio, accessories, pricing, and IMEI tracking rules."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Products' }]}
         extra={
-          <Button
+          <RippleButton
             onClick={() => {
               setEditingProduct(null);
               setFormState({
@@ -265,7 +266,7 @@ const ProductMasterPage = () => {
           >
             <Plus size={16} />
             <span>Add New Product</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -456,9 +457,9 @@ const ProductMasterPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               {editingProduct ? 'Save Changes' : 'Create Product Entry'}
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

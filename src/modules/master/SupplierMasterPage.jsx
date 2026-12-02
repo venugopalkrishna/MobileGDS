@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -109,10 +109,10 @@ const SupplierMasterPage = () => {
         subtitle="Wholesale vendors, authorized brand distributors, GSTIN, and payable ledgers."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Suppliers' }]}
         extra={
-          <Button onClick={() => setModalOpen(true)}>
+          <RippleButton onClick={() => setModalOpen(true)}>
             <Plus size={16} />
             <span>Add Supplier</span>
-          </Button>
+          </RippleButton>
         }
       />
 
@@ -189,9 +189,9 @@ const SupplierMasterPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Save Supplier
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

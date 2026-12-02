@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -230,7 +231,7 @@ const LoginPage = () => {
               </div>
             )}
 
-            <Button
+            <RippleButton
               type="submit"
               disabled={loading}
               size="lg"
@@ -238,7 +239,7 @@ const LoginPage = () => {
             >
               <span>{loading ? 'Signing in...' : 'Sign In to Terminal'}</span>
               <ArrowRight size={16} />
-            </Button>
+            </RippleButton>
           </form>
 
           {/* Quick Demo Credentials */}
@@ -247,29 +248,29 @@ const LoginPage = () => {
               Quick Test Credentials:
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button
+              <RippleButton
                 variant="secondary"
                 size="xs"
                 onClick={() => fillQuickCredentials('admin', 'admin123', '1234')}
               >
                 Admin (Full Access)
-              </Button>
-              <Button
+              </RippleButton>
+              <RippleButton
                 variant="outline"
                 size="xs"
                 className="bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                 onClick={() => fillQuickCredentials('manager', 'manager123')}
               >
                 Manager
-              </Button>
-              <Button
+              </RippleButton>
+              <RippleButton
                 variant="outline"
                 size="xs"
                 className="bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100"
                 onClick={() => fillQuickCredentials('cashier', 'cashier123')}
               >
                 Cashier (POS)
-              </Button>
+              </RippleButton>
             </div>
           </div>
 
@@ -340,9 +341,9 @@ const LoginPage = () => {
               </Select>
             </div>
 
-            <Button type="submit" className="w-full h-10 font-bold">
+            <RippleButton type="submit" className="w-full h-10 font-bold">
               Create User Account
-            </Button>
+            </RippleButton>
           </form>
         </DialogContent>
       </Dialog>

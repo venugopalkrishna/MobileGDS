@@ -3,6 +3,7 @@ import { Save, Database, RotateCcw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
 import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -180,10 +181,10 @@ const SettingsMasterPage = () => {
               </div>
             </div>
 
-            <Button type="submit" size="lg" className="px-6">
+            <RippleButton type="submit" size="lg" className="px-6">
               <Save size={16} />
               <span>Save Configuration</span>
-            </Button>
+            </RippleButton>
           </form>
         </div>
 

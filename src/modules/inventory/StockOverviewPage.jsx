@@ -4,7 +4,7 @@ import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import { dataService } from '../../api/dataService';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { RippleButton } from '@/components/ui/ripple-button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
@@ -120,9 +120,9 @@ const StockOverviewPage = () => {
         subtitle="Current branch stock inventory levels, asset valuation, and replenishment status."
         breadcrumbs={[{ title: 'Inventory', path: '/inventory/stock' }, { title: 'Stock Overview' }]}
         extra={
-          <Button onClick={() => navigate('/inventory/imei-tracker')}>
+          <RippleButton onClick={() => navigate('/inventory/imei-tracker')}>
             IMEI Serial Registry
-          </Button>
+          </RippleButton>
         }
       />
 
