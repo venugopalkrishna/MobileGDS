@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { authService } from '../api/authService';
 import { message } from 'antd';
 
@@ -7,38 +7,17 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(authService.getCurrentUser());
   const [isAuthenticated, setIsAuthenticated] = useState(authService.isAuthenticated());
-  const [isMockMode, setIsMockMode] = useState(localStorage.getItem('dataSource') === 'mock');
-  const [loading, setLoading] = useState(true);
-  const [apiHealth, setApiHealth] = useState({ online: false, checking: true });
+  const [isMockMode] = useState(true);
+  const [loading] = useState(false);
+  const [apiHealth] = useState({ online: false, checking: false, mode: 'local' });
 
-  useEffect(() => {
-    const checkStatus = async () => {
-      try {
-        const health = await authService.checkHealth();
-        setApiHealth({ ...health, checking: false });
-        if (health.online) {
-          setIsMockMode(false);
-          localStorage.setItem('dataSource', 'api');
-        } else {
-          setIsMockMode(true);
-          localStorage.setItem('dataSource', 'mock');
-        }
-      } catch {
-        setApiHealth({ online: false, checking: false });
-        setIsMockMode(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-    checkStatus();
-  }, []);
+  localStorage.setItem('dataSource', 'mock');
 
   const login = async (username, password, secondPassword) => {
     try {
       const result = await authService.login(username, password, secondPassword);
       setUser(result.user);
       setIsAuthenticated(true);
-      setIsMockMode(result.isMock);
       message.success(`Welcome back, ${result.user.username}! (${result.user.role})`);
       return result;
     } catch (err) {
@@ -66,10 +45,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const toggleDataSource = () => {
-    const newMode = !isMockMode;
-    setIsMockMode(newMode);
-    localStorage.setItem('dataSource', newMode ? 'mock' : 'api');
-    message.info(newMode ? 'Switched to Offline/Mock Data Mode' : 'Switched to Live .NET 9 API Mode');
+    message.info('Running in standalone Local Storage mode (no backend API).');
   };
 
   return (

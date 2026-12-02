@@ -5,7 +5,6 @@ import {
   Sun,
   Bell,
   Search,
-  Server,
   Database,
   Palette,
   LogOut,
@@ -21,7 +20,7 @@ import { useAppTheme, THEME_COLORS } from '../../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 
 const Header = ({ collapsed, setCollapsed }) => {
-  const { user, logout, isMockMode, toggleDataSource, apiHealth } = useAuth();
+  const { user, logout } = useAuth();
   const { isDarkMode, toggleDarkMode, colorPreset, setColorPreset } = useAppTheme();
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const navigate = useNavigate();
@@ -148,36 +147,14 @@ const Header = ({ collapsed, setCollapsed }) => {
         </button>
       </div>
 
-      {/* Right: API Mode, Themes, Notifications, Fullscreen, User Profile */}
+      {/* Right: Mode Badge, Themes, Notifications, Fullscreen, User Profile */}
       <div className="flex items-center gap-2 md:gap-3">
-        {/* Backend API status toggle badge */}
-        <Tooltip
-          title={
-            isMockMode
-              ? 'Click to switch to live .NET 9 API (https://localhost:7001)'
-              : 'Connected to .NET 9 backend! Click to use simulated mock storage.'
-          }
-        >
-          <button
-            onClick={toggleDataSource}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all ${
-              isMockMode
-                ? 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-700'
-                : 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-700'
-            }`}
-          >
-            {isMockMode ? (
-              <>
-                <Database size={13} className="text-amber-500 animate-pulse" />
-                <span className="hidden md:inline">Demo DB</span>
-              </>
-            ) : (
-              <>
-                <Server size={13} className="text-emerald-500" />
-                <span className="hidden md:inline">.NET 9 API</span>
-              </>
-            )}
-          </button>
+        {/* Standalone Local Storage status badge */}
+        <Tooltip title="Running in standalone Local Storage mode (no backend API)">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-700">
+            <Database size={13} className="text-emerald-500" />
+            <span className="hidden md:inline">Local Mode</span>
+          </div>
         </Tooltip>
 
         {/* Color Palette Picker */}

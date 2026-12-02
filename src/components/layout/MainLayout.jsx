@@ -35,7 +35,7 @@ const MainLayout = () => {
 
         {/* Global Footer */}
         <footer className="py-4 px-6 text-center text-xs text-slate-400 dark:text-slate-600 border-t border-slate-200/60 dark:border-slate-800">
-          <span>NexMobile Retail Suite - Connected to .NET 9 Local API Engine (https://localhost:7001) - All Rights Reserved</span>
+          <span>NexMobile Retail Suite - Standalone Local Edition - All Rights Reserved</span>
         </footer>
       </div>
     </div>

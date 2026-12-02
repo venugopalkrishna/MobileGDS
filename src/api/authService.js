@@ -1,99 +1,117 @@
-import axiosClient from './axiosClient';
+const LOCAL_USERS_KEY = 'nexmobile_local_users';
+
+const DEFAULT_USERS = [
+  {
+    userId: 1,
+    username: 'admin',
+    password: 'admin123',
+    secondPassword: '1234',
+    role: 'Admin',
+  },
+  {
+    userId: 2,
+    username: 'manager',
+    password: 'manager123',
+    secondPassword: null,
+    role: 'Manager',
+  },
+  {
+    userId: 3,
+    username: 'cashier',
+    password: 'cashier123',
+    secondPassword: null,
+    role: 'Cashier',
+  },
+];
+
+function getLocalUsers() {
+  try {
+    const raw = localStorage.getItem(LOCAL_USERS_KEY);
+    const customUsers = raw ? JSON.parse(raw) : [];
+    return [...DEFAULT_USERS, ...customUsers];
+  } catch {
+    return DEFAULT_USERS;
+  }
+}
 
 export const authService = {
-  // Login with username, password, and optional second password
+  // Local login (no backend API required)
   async login(username, password, secondPassword = null) {
-    try {
-      const response = await axiosClient.post('/api/auth/login', {
-        username,
-        password,
-        secondPassword: secondPassword || null,
-      });
+    const normalizedUser = (username || '').trim();
+    const users = getLocalUsers();
 
-      const { accessToken, refreshToken, user } = response.data;
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('authUser', JSON.stringify(user));
-      localStorage.setItem('dataSource', 'api');
+    const matched = users.find(
+      (u) =>
+        u.username.toLowerCase() === normalizedUser.toLowerCase() &&
+        u.password === password &&
+        (!u.secondPassword || !secondPassword || u.secondPassword === secondPassword)
+    );
 
-      return { success: true, user, isMock: false };
-    } catch (err) {
-      if (!err.response || err.code === 'ERR_NETWORK') {
-        console.warn('Backend API unreachable. Falling back to simulated login credentials.');
-        
-        // Mock user fallback
-        if (
-          (username === 'admin' && password === 'admin123' && (!secondPassword || secondPassword === '1234')) ||
-          (username === 'manager' && password === 'manager123') ||
-          (username === 'cashier' && password === 'cashier123')
-        ) {
-          const mockUser = {
-            userId: 1,
-            username: username,
-            role: username === 'cashier' ? 'Cashier' : username === 'manager' ? 'Manager' : 'Admin',
-          };
-          const mockToken = 'mock-jwt-token-' + Date.now();
-          localStorage.setItem('accessToken', mockToken);
-          localStorage.setItem('refreshToken', 'mock-refresh-token-' + Date.now());
-          localStorage.setItem('authUser', JSON.stringify(mockUser));
-          localStorage.setItem('dataSource', 'mock');
-
-          return { success: true, user: mockUser, isMock: true };
-        } else {
-          throw new Error('Invalid credentials. (Hint: Use admin / admin123 with 2nd password: 1234)');
-        }
-      }
-
-      const message = err.response?.data?.error || err.response?.data?.message || 'Login failed';
-      throw new Error(message);
+    if (!matched) {
+      throw new Error('Invalid credentials. (Hint: Use admin / admin123 with 2nd PIN: 1234)');
     }
+
+    const sessionUser = {
+      userId: matched.userId,
+      username: matched.username,
+      role: matched.role,
+    };
+
+    localStorage.setItem('accessToken', 'local-token-' + Date.now());
+    localStorage.setItem('refreshToken', 'local-refresh-' + Date.now());
+    localStorage.setItem('authUser', JSON.stringify(sessionUser));
+    localStorage.setItem('dataSource', 'mock');
+
+    return { success: true, user: sessionUser, isMock: true };
   },
 
-  // Register
+  // Local user registration persisted in localStorage
   async register(username, password, secondPassword = null, role = 'User') {
-    try {
-      const response = await axiosClient.post('/api/auth/register', {
-        username,
-        password,
-        secondPassword: secondPassword || null,
-        role,
-      });
-      return response.data;
-    } catch (err) {
-      if (!err.response || err.code === 'ERR_NETWORK') {
-        return {
-          userId: 999,
-          username,
-          message: 'User registered in demo simulation mode.',
-        };
-      }
-      throw new Error(err.response?.data?.error || 'Registration failed');
+    const normalizedUser = (username || '').trim();
+    if (!normalizedUser || !password) {
+      throw new Error('Username and password are required');
     }
+
+    const users = getLocalUsers();
+    if (users.some((u) => u.username.toLowerCase() === normalizedUser.toLowerCase())) {
+      throw new Error('Username already exists');
+    }
+
+    const newUser = {
+      userId: Date.now(),
+      username: normalizedUser,
+      password,
+      secondPassword: secondPassword || null,
+      role: role || 'User',
+    };
+
+    try {
+      const raw = localStorage.getItem(LOCAL_USERS_KEY);
+      const customUsers = raw ? JSON.parse(raw) : [];
+      customUsers.push(newUser);
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(customUsers));
+    } catch (e) {
+      console.error('Failed to persist local user:', e);
+    }
+
+    return {
+      userId: newUser.userId,
+      username: newUser.username,
+      role: newUser.role,
+      message: 'User registered locally.',
+    };
   },
 
-  // Logout / Revoke
+  // Local logout
   async logout() {
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (refreshToken && !refreshToken.startsWith('mock-')) {
-      try {
-        await axiosClient.post('/api/auth/revoke', { refreshToken });
-      } catch (e) {
-        console.warn('Could not revoke token on backend:', e);
-      }
-    }
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('authUser');
   },
 
-  // Health check
+  // Standalone local status (no network call)
   async checkHealth() {
-    try {
-      const res = await axiosClient.get('/health', { timeout: 3000 });
-      return { online: true, ...res.data };
-    } catch (e) {
-      return { online: false, error: e.message };
-    }
+    return { online: false, mode: 'local' };
   },
 
   getCurrentUser() {

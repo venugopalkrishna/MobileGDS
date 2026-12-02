@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 const LoginPage = () => {
-  const { login, register, apiHealth } = useAuth();
+  const { login, register } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showSecondPassword, setShowSecondPassword] = useState(false);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
@@ -88,7 +88,7 @@ const LoginPage = () => {
           </h2>
 
           <p className="mt-4 text-slate-400 text-sm leading-relaxed">
-            Fully unified with local .NET 9 minimal API & PostgreSQL backend. Engineered for instant billing, IMEI & Serial lifecycle tracking, multi-payment reconciliations, and automated day books.
+            Standalone retail suite with persistent local storage. Engineered for instant billing, IMEI & Serial lifecycle tracking, multi-payment reconciliations, and automated day books.
           </p>
 
           {/* Feature Grid */}
@@ -112,12 +112,8 @@ const LoginPage = () => {
         {/* Bottom Connection Status */}
         <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 pt-6 border-t border-slate-800/60">
           <div className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${apiHealth.online ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-            <span>
-              {apiHealth.online
-                ? 'Connected to .NET 9 API (https://localhost:7001)'
-                : 'Demo/Simulation Engine Ready (Local persistence)'}
-            </span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Standalone Local Engine Ready (Browser persistence)</span>
           </div>
           <span>v2.6 Enterprise</span>
         </div>

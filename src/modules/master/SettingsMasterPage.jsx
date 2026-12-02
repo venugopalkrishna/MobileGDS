@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Button, Switch, Table, message, Card } from 'antd';
-import { Settings, Save, Server, ShieldCheck, Printer, Percent } from 'lucide-react';
+import { Form, Input, Button, Table, message, Popconfirm } from 'antd';
+import { Save, Database, RotateCcw } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { dataService } from '../../api/dataService';
-import { useAuth } from '../../context/AuthContext';
 
 const SettingsMasterPage = () => {
   const [settings, setSettings] = useState(null);
   const [taxRates, setTaxRates] = useState([]);
   const [form] = Form.useForm();
-  const { isMockMode, toggleDataSource, apiHealth } = useAuth();
-  const [apiUrl, setApiUrl] = useState(() => localStorage.getItem('api_base_url') || 'https://localhost:7001');
 
   useEffect(() => {
     loadSettings();
@@ -30,8 +27,13 @@ const SettingsMasterPage = () => {
 
   const handleSave = async (values) => {
     await dataService.updateStoreSettings(values);
-    localStorage.setItem('api_base_url', apiUrl);
     message.success('Settings and store preferences updated successfully!');
+  };
+
+  const handleResetDemoData = async () => {
+    await dataService.resetDemoData();
+    await loadSettings();
+    message.success('Local demo data restored to defaults!');
   };
 
   const taxColumns = [
@@ -48,7 +50,7 @@ const SettingsMasterPage = () => {
     <div className="space-y-6">
       <PageHeader
         title="Store & System Configuration"
-        subtitle="Business tax profile, receipt print settings, and local .NET 9 API connectivity."
+        subtitle="Business tax profile, receipt print settings, and local browser storage."
         breadcrumbs={[{ title: 'Master', path: '/master/products' }, { title: 'Settings' }]}
       />
 
@@ -109,46 +111,38 @@ const SettingsMasterPage = () => {
           </Form>
         </div>
 
-        {/* Right: API Connectivity & Tax Slabs */}
+        {/* Right: Local Storage & Tax Slabs */}
         <div className="space-y-6">
-          {/* Backend Connection Card */}
+          {/* Local Storage Card */}
           <div className="glass-card p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-3">
             <div className="flex items-center gap-2">
-              <Server size={18} className="text-indigo-600 dark:text-indigo-400" />
+              <Database size={18} className="text-indigo-600 dark:text-indigo-400" />
               <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                .NET 9 Backend API Config
+                Standalone Local Storage
               </h3>
             </div>
 
             <p className="text-xs text-slate-500">
-              Backend endpoint connecting to `MobileShop.Api` on localhost.
+              All products, invoices, IMEI logs, and accounting registers are saved locally in your browser without a backend API.
             </p>
-
-            <div>
-              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                API Base URL:
-              </label>
-              <Input
-                value={apiUrl}
-                onChange={(e) => setApiUrl(e.target.value)}
-                placeholder="http://localhost:5000"
-              />
-            </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    apiHealth.online ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
-                  }`}
-                />
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  {apiHealth.online ? 'Online (.NET 9)' : 'Mock Mode Active'}
+                  Local Persistence Active
                 </span>
               </div>
-              <Button size="small" onClick={toggleDataSource}>
-                Switch Mode
-              </Button>
+              <Popconfirm
+                title="Reset all local data to initial sample state?"
+                onConfirm={handleResetDemoData}
+                okText="Reset"
+                cancelText="Cancel"
+              >
+                <Button size="small" icon={<RotateCcw size={12} />}>
+                  Reset Data
+                </Button>
+              </Popconfirm>
             </div>
           </div>
 

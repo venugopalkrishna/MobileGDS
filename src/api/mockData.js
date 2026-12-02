@@ -644,20 +644,23 @@ export const initialMockState = {
     currency_symbol: "",
     enable_imei_scanner: true,
     thermal_printer_mode: false
-  }
+  },
+
+  serviceJobCards: []
 };
 
-// LocalStorage helpers to simulate CRUD state persistently
+// LocalStorage helpers to manage standalone local database state persistently
 const STORAGE_KEY = "nexmobile_erp_db";
 
 export function getMockDB() {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     if (data) {
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return { ...initialMockState, ...parsed };
     }
   } catch (e) {
-    console.error("Failed to read mock db from localStorage:", e);
+    console.error("Failed to read local db from localStorage:", e);
   }
   saveMockDB(initialMockState);
   return initialMockState;
@@ -667,6 +670,11 @@ export function saveMockDB(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
-    console.error("Failed to save mock db to localStorage:", e);
+    console.error("Failed to save local db to localStorage:", e);
   }
+}
+
+export function resetMockDB() {
+  saveMockDB(initialMockState);
+  return initialMockState;
 }
